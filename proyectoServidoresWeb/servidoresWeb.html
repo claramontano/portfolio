@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJPB3RY808"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GJPB3RY808');</script>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Servidores Web · Clara Montaño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style_projects.css">
+</head>
+<body class="project-page">
+  <div id="p-cursor-dot"></div>
+  <div id="p-cursor-ring"></div>
+  <div id="p-mouse-glow"></div>
+  <canvas id="p-canvas"></canvas>
+  <div id="read-progress"></div>
+
+  <nav class="project-nav">
+    <div class="project-nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al portfolio
+      </a>
+      <span class="nav-title" id="nav-title">Servidores Web</span>
+      <span class="nav-badge"><span class="nav-badge-dot"></span>Apache · HTTP · HTTPS · Seguridad</span>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="project-hero reveal">
+      <div class="project-hero-eyebrow">
+        <span style="width:7px;height:7px;background:var(--secondary);border-radius:50%;box-shadow:0 0 8px var(--secondary);display:inline-block"></span>
+        Proyecto de sistemas · DAW2
+      </div>
+      <h1>Proyecto<br><span style="color:var(--primary)">Servidores Web</span></h1>
+      <p>Configuración avanzada de Apache en Linux: puertos, VirtualHost, alias, redirecciones, autenticación básica, HTTPS y restricciones por IP. Sin .htaccess, administración centralizada.</p>
+      <div class="tech-tags"><span class="tech-tag">Apache2</span><span class="tech-tag">HTTP</span><span class="tech-tag">HTTPS</span><span class="tech-tag">VirtualHost</span><span class="tech-tag">SSL</span><span class="tech-tag">htpasswd</span><span class="tech-tag">mod_speling</span><span class="tech-tag">Bash</span></div>
+      <a class="btn-pdf" href="configuracion_administracion_servidores_web.pdf" download>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Descargar PDF
+      </a>
+    </header>
+
+    <section class="accordion" aria-label="Secciones del proyecto">
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">1</span>
+          Introducción
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>
+                        Este proyecto recoge la configuración práctica y avanzada de servidores web Apache en un entorno
+                        Linux,
+                        aplicada a situaciones reales de administración y seguridad.
+                    </p>
+
+                    <ul>
+                        <li>Configuración de puertos, VirtualHost, alias y redirecciones.</li>
+                        <li>Control de acceso mediante autenticación, HTTPS y restricciones por IP.</li>
+                        <li>Gestión de errores, registros y comportamiento del servidor.</li>
+                    </ul>
+
+                    <p>
+                        Todas las configuraciones se han realizado directamente desde los ficheros de Apache, sin
+                        utilizar
+                        <code>.htaccess</code>, priorizando una administración centralizada, clara y segura.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">2</span>
+          PRÁCTICA 4 · Cambio del puerto del servidor nº 1
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Cambiar el puerto de escucha del servidor nº 1 para que escuche por el puerto 7000.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Modificación de los puertos de escucha de Apache.</strong></p>
+                    <p>Editar el fichero de configuración de puertos de Apache:</p>
+                    <pre><code>/etc/apache2/ports.conf</code></pre>
+
+                    <p>Añadir la siguiente directiva para habilitar el nuevo puerto:</p>
+                    <pre><code>Listen 7000</code></pre>
+
+                    <img src="images/captura01.png" alt="CAPTURA01">
+
+                    <p>
+                        No se deben eliminar los puertos 81 ni 443, ya que están siendo utilizados por otros
+                        servidores web de la infraestructura.
+                    </p>
+
+                    <p><strong>Paso 2: Modificación del VirtualHost del servidor nº 1</strong></p>
+                    <p>Editar el fichero del VirtualHost correspondiente al servidor nº 1:</p>
+                    <pre><code>/etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <p>Modificar la directiva <code>&lt;VirtualHost&gt;</code> para que el servidor escuche en el nuevo
+                        puerto, sustituyendo:</p>
+                    <pre><code>&lt;VirtualHost *:80&gt;</code></pre>
+                    <p>por:</p>
+                    <pre><code>&lt;VirtualHost *:7000&gt;</code></pre>
+
+                    <img src="images/captura02.png" alt="CAPTURA02">
+
+                    <p><strong>Paso 3: Aplicación de los cambios</strong></p>
+                    <p>Comprobar la sintaxis de la configuración y reiniciar el servicio Apache:</p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura03.png" alt="CAPTURA03">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>Comprobar que Apache está escuchando en el puerto configurado:</p>
+                    <pre><code>sudo ss -ltnp | grep 7000</code></pre>
+
+                    <p>Acceder desde un navegador web a la siguiente dirección:</p>
+                    <pre><code>http://192.168.60.122:7000</code></pre>
+
+                    <img src="images/captura04.png" alt="CAPTURA04">
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        La modificación del puerto de escucha permite separar servicios web dentro de una misma
+                        máquina y reducir la exposición directa del servicio en el puerto estándar 80.
+                    </p>
+                    <p>
+                        Esta medida mejora la organización del sistema y facilita una administración más segura
+                        y flexible del servidor web.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">3</span>
+          PRÁCTICA 5 · Cambio del puerto del servidor web nº 3 (HTTPS)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Cambiar el puerto de escucha del servidor nº 3 (seguro) para que escuche por el puerto 45678.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Modificación de los puertos de escucha de Apache</strong></p>
+                    <p>Editar el fichero de configuración de puertos de Apache:</p>
+                    <pre><code>/etc/apache2/ports.conf</code></pre>
+
+                    <p>Añadir la siguiente directiva para habilitar el nuevo puerto HTTPS:</p>
+                    <pre><code>Listen 45678</code></pre>
+
+                    <img src="images/captura05.png" alt="CAPTURA05">
+
+                    <p>
+                        Este cambio se realiza sin eliminar otros puertos, ya que pueden estar siendo utilizados
+                        por otros servicios de la infraestructura.
+                    </p>
+
+                    <p><strong>Paso 2: Modificación del VirtualHost HTTPS del servidor nº 3</strong></p>
+                    <p>Editar el fichero del VirtualHost seguro correspondiente al servidor web nº 3:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web3-ssl.conf</code></pre>
+
+                    <p>
+                        Modificar la directiva <code>&lt;VirtualHost&gt;</code> para que el servidor HTTPS escuche
+                        en el nuevo puerto, sustituyendo:
+                    </p>
+                    <pre><code>&lt;VirtualHost *:443&gt;</code></pre>
+                    <p>por:</p>
+                    <pre><code>&lt;VirtualHost *:45678&gt;</code></pre>
+
+                    <p>
+                        El resto de la configuración SSL (certificados y parámetros de seguridad) se mantiene sin
+                        cambios.
+                    </p>
+
+                    <img src="images/captura06.png" alt="CAPTURA06">
+
+                    <p><strong>Paso 3: Aplicación de los cambios</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura07.png" alt="CAPTURA07">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>
+                        Comprobar que Apache está escuchando en el nuevo puerto HTTPS mediante el comando:
+                    </p>
+                    <pre><code>sudo ss -ltnp | grep 45678</code></pre>
+
+                    <p>Acceder desde un navegador web a la siguiente dirección:</p>
+                    <pre><code>https://192.168.60.122:45678</code></pre>
+
+                    <img src="images/captura08.png" alt="CAPTURA08">
+
+                    <p>
+                        Si la página del servidor web nº 3 se muestra correctamente y el navegador indica una
+                        conexión segura, la configuración se ha aplicado correctamente.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        El uso de un puerto HTTPS personalizado permite separar servicios seguros dentro de la
+                        misma máquina, facilitando la administración y evitando conflictos con otros servicios
+                        que puedan utilizar el puerto 443.
+                    </p>
+                    <p>
+                        Además, esta configuración reduce la exposición directa del servicio HTTPS frente a
+                        accesos automatizados y contribuye a una mejor organización de la infraestructura web.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">4</span>
+          PRÁCTICA 6 · Configuración del documento inicial del servidor nº 1
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Al acceder al directorio base del servidor nº 1, redireccionar automáticamente al fichero
+                        <code>/documentos/empiezo_aqui.html</code>, que mostrará el mensaje:
+                        <em>“Estoy empezando desde este lugar”</em>.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Comprobación del documento índice existente</strong></p>
+                    <p>
+                        Se comprueba si existe un fichero <code>index.html</code> en el directorio raíz del servidor
+                        web nº 1.
+                    </p>
+                    <p>
+                        En caso de existir, se renombra para evitar que Apache lo cargue como documento inicial por
+                        defecto y poder verificar correctamente la configuración aplicada.
+                    </p>
+
+                    <p><strong>Paso 2: Creación del fichero HTML</strong></p>
+                    <p>
+                        Se crea el fichero <code>empiezo_aqui.html</code> en el directorio correspondiente:
+                    </p>
+                    <pre><code>/var/www/web1/documentos/empiezo_aqui.html</code></pre>
+
+                    <p>El contenido del fichero es el siguiente:</p>
+                    <pre><code>&lt;html&gt;
+    &lt;body&gt;
+        &lt;h1&gt;Estoy empezando desde este lugar&lt;/h1&gt;
+    &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+                    <img src="images/captura09.png" alt="CAPTURA09">
+
+                    <p><strong>Paso 3: Modificación del VirtualHost del servidor nº 1</strong></p>
+                    <p>
+                        Editar el fichero de configuración del VirtualHost del servidor web nº 1:
+                    </p>
+                    <pre><code>/etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost&gt;</code>, añadir la siguiente directiva:
+                    </p>
+                    <pre><code>DirectoryIndex empiezo_aqui.html</code></pre>
+
+                    <img src="images/captura10.png" alt="CAPTURA10">
+
+                    <p>
+                        Con esta directiva se indica a Apache qué fichero debe servir como documento inicial al
+                        acceder a la raíz del servidor.
+                    </p>
+                    <p>
+                        Para que Apache pueda cargar correctamente este fichero como documento inicial, el archivo
+                        <code>empiezo_aqui.html</code> se encuentra accesible desde el directorio base del servidor
+                        web nº 1, correspondiente a su <code>DocumentRoot</code>.
+                    </p>
+
+                    <p><strong>Paso 4: Aplicación de los cambios</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura11.png" alt="CAPTURA11">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>
+                        Acceder desde un navegador web a la dirección del servidor nº 1:
+                    </p>
+                    <pre><code>http://192.168.60.122:7000</code></pre>
+
+                    <img src="images/captura12.png" alt="CAPTURA12">
+
+                    <p>
+                        El servidor muestra automáticamente el contenido del fichero
+                        <code>empiezo_aqui.html</code>, confirmando que el documento inicial se ha configurado
+                        correctamente.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        La configuración del documento inicial permite controlar el punto de entrada al servidor
+                        web, guiando al usuario hacia el recurso deseado.
+                    </p>
+                    <p>
+                        Esta medida facilita la organización de los contenidos y mejora la administración del
+                        servidor, evitando accesos no deseados a otros ficheros o directorios.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">5</span>
+          PRÁCTICA 7 · Redirección al servidor web nº 3 (directorio imágenes)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Al acceder al directorio base del servidor nº 1, redireccionar automáticamente al
+                        directorio imágenes del servidor nº 3, mostrando el listado de su contenido.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Configuración de la redirección en el servidor nº 1</strong></p>
+                    <p>Editar el fichero del VirtualHost del servidor web nº 1:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <img src="images/captura13.png" alt="CAPTURA13">
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:7000&gt; ... &lt;/VirtualHost&gt;</code>,
+                        eliminar la siguiente línea de configuración utilizada en la práctica anterior:
+                    </p>
+                    <pre><code>DirectoryIndex /documentos/empiezo_aqui.html</code></pre>
+
+                    <img src="images/captura14.png" alt="CAPTURA14">
+
+                    <p>
+                        A continuación, añadir la siguiente directiva debajo de <code>DocumentRoot</code>:
+                    </p>
+                    <pre><code>Redirect "/" "https://192.168.60.122:45678/imagenes/"</code></pre>
+
+                    <img src="images/captura15.png" alt="CAPTURA15">
+
+                    <p>
+                        Con esta directiva se fuerza la redirección automática desde el servidor web nº 1 hacia
+                        el servidor web nº 3 mediante HTTPS.
+                    </p>
+
+                    <p><strong>Paso 2: Comprobación de la sintaxis y aplicación de los cambios</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl reload apache2</code></pre>
+
+                    <img src="images/captura16.png" alt="CAPTURA16">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>Acceder desde el navegador web a la siguiente dirección:</p>
+                    <pre><code>http://192.168.60.122:7000</code></pre>
+
+                    <p>El acceso redirige automáticamente a:</p>
+                    <pre><code>https://192.168.60.122:45678/imagenes/</code></pre>
+
+                    <img src="images/captura17.png" alt="CAPTURA17">
+
+                    <p>
+                        En este punto, el navegador puede mostrar inicialmente un error
+                        <strong>404 Not Found</strong>.
+                    </p>
+
+                    <h4>Análisis del problema</h4>
+                    <p>El error 404 no se debe a un fallo en la redirección, ya que:</p>
+                    <ul>
+                        <li>El servidor web nº 3 está operativo.</li>
+                        <li>El puerto HTTPS 45678 se encuentra activo y accesible.</li>
+                        <li>La redirección desde el servidor web nº 1 se realiza correctamente.</li>
+                    </ul>
+
+                    <p>
+                        El problema se produce porque, aunque el directorio físico
+                        <code>/var/www/web3/imagenes</code> existe, Apache no tiene asociada la URL
+                        <code>/imagenes</code> a dicho directorio.
+                    </p>
+
+                    <h4>Solución aplicada</h4>
+
+                    <p><strong>Paso 3: Edición del VirtualHost HTTPS del servidor nº 3</strong></p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web3-ssl.conf</code></pre>
+
+                    <p><strong>Paso 4: Asociación de la URL y habilitación del listado de directorios</strong></p>
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:45678&gt;</code>, añadir la siguiente
+                        configuración, sin modificar el resto del VirtualHost:
+                    </p>
+                    <pre><code>Alias /imagenes /var/www/web3/imagenes
+&lt;Directory /var/www/web3/imagenes&gt;
+    Options Indexes
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura18.png" alt="CAPTURA18">
+
+                    <p>Con esta configuración:</p>
+                    <ul>
+                        <li>La directiva <code>Alias</code> asocia la URL <code>/imagenes</code> al directorio físico
+                            correspondiente.</li>
+                        <li>La opción <code>Indexes</code> permite mostrar el listado del contenido del directorio
+                            cuando no existe un fichero <code>index.html</code>.</li>
+                    </ul>
+
+                    <p><strong>Paso 5: Comprobación y aplicación de los cambios</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl reload apache2</code></pre>
+
+                    <img src="images/captura19.png" alt="CAPTURA19">
+
+                    <h4>Verificación final</h4>
+                    <p>Acceder de nuevo desde el navegador a:</p>
+                    <pre><code>http://192.168.60.122:7000</code></pre>
+
+                    <img src="images/captura20.png" alt="CAPTURA20">
+
+                    <p>El sistema redirige automáticamente a:</p>
+                    <pre><code>https://192.168.60.122:45678/imagenes/</code></pre>
+
+                    <img src="images/captura21.png" alt="CAPTURA21">
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        Esta configuración permite centralizar los recursos gráficos en el servidor web seguro,
+                        forzando el acceso mediante HTTPS y garantizando una transmisión cifrada de los datos.
+                    </p>
+                    <p>
+                        El uso de <code>Alias</code> evita la duplicación de contenidos y mejora la organización
+                        del sistema, mientras que la habilitación del listado de directorios se limita únicamente
+                        al recurso necesario, manteniendo un equilibrio entre funcionalidad y seguridad.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">6</span>
+          PRÁCTICA 8 · Permitir el acceso al servidor web mediante IP
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Permitir que todos los puestos de la clase, incluido el puesto del profesor,
+                        puedan acceder al servidor web mediante IP.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Edición de los VirtualHost</strong></p>
+                    <p>
+                        Se comprueba que cada servidor web tenga definida una directiva de acceso que
+                        permita la conexión desde cualquier equipo de la red.
+                    </p>
+
+                    <h5>Servidor web nº 1</h5>
+                    <p>Editar el fichero de configuración del servidor web nº 1:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost&gt;</code>, comprobar o añadir la siguiente
+                        configuración:
+                    </p>
+                    <pre><code>&lt;Directory /var/www/web1&gt;
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura22.png" alt="CAPTURA22">
+
+                    <h5>Servidor web nº 2</h5>
+                    <p>Editar el fichero de configuración del servidor web nº 2:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web2.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost&gt;</code>, comprobar o añadir la siguiente
+                        configuración:
+                    </p>
+                    <pre><code>&lt;Directory /var/www/web2&gt;
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+
+                    <h5>Servidor web nº 3</h5>
+                    <p>Editar el fichero de configuración del servidor web nº 3:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web3.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost&gt;</code>, comprobar o añadir la siguiente
+                        configuración:
+                    </p>
+                    <pre><code>&lt;Directory /var/www/web3&gt;
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura23.png" alt="CAPTURA23">
+
+                    <p>
+                        Esta directiva permite el acceso al contenido del servidor web desde cualquier
+                        dirección IP de la red.
+                    </p>
+
+                    <p><strong>Paso 2: Aplicación de los cambios</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura24.png" alt="CAPTURA24">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>
+                        Desde distintos equipos de la red (puestos de alumnos y puesto del profesor),
+                        se accede mediante navegador a las siguientes direcciones:
+                    </p>
+
+                    <pre><code>http://192.168.60.122:7000</code></pre>
+                    <img src="images/captura25.png" alt="CAPTURA25">
+
+                    <pre><code>http://192.168.60.122:81</code></pre>
+                    <img src="images/captura26.png" alt="CAPTURA26">
+
+                    <pre><code>https://192.168.60.122:45678</code></pre>
+                    <img src="images/captura27.png" alt="CAPTURA27">
+
+                    <p>
+                        En este caso, la comprobación se realiza desde la máquina local.
+                    </p>
+                    <p>
+                        El acceso se realiza correctamente desde cualquier IP de la red,
+                        sin mostrarse mensajes de bloqueo o restricción.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        Esta configuración garantiza la accesibilidad completa de los servidores web
+                        dentro de la red de la clase, permitiendo que todos los puestos autorizados
+                        accedan a los servicios web sin restricciones innecesarias.
+                    </p>
+                    <p>
+                        El control de acceso se gestiona de forma centralizada desde los ficheros de
+                        configuración de Apache, lo que mejora la administración del servidor y evita
+                        el uso de configuraciones dispersas o potencialmente inseguras mediante ficheros
+                        <code>.htaccess</code>.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">7</span>
+          PRÁCTICA 9 · Ajuste del ancho del listado de directorios en el
+                    servidor nº 2
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Ajustar el ancho de presentación del listado del directorio
+                        <code>documentos</code> del servidor nº 2, de forma que se muestren
+                        correctamente los nombres de los ficheros.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Activación del módulo autoindex</strong></p>
+                    <p>
+                        Activar el módulo <code>autoindex</code>, necesario para mostrar listados
+                        de directorios en Apache:
+                    </p>
+                    <pre><code>sudo a2enmod autoindex</code></pre>
+
+                    <img src="images/captura28.png" alt="CAPTURA28">
+
+                    <p><strong>Paso 2: Edición del VirtualHost del servidor web nº 2</strong></p>
+                    <p>
+                        Editar el fichero de configuración del servidor web nº 2:
+                    </p>
+
+                    <pre><code>sudo nano /etc/apache2/sites-available/web2.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:81&gt;</code>, añadir la siguiente
+                        configuración sin modificar ni eliminar ninguna directiva existente,
+                        destinada a permitir el acceso al directorio <code>documentos</code> y
+                        ajustar el ancho de presentación del listado:
+                    </p>
+
+                    <pre><code>Alias /documentos "/var/www/web2/documentos"
+&lt;Directory "/var/www/web2/documentos"&gt;
+    Options Indexes
+    IndexOptions NameWidth=*
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+
+                    <p>Esta configuración realiza las siguientes acciones:</p>
+                    <ul>
+                        <li>Asocia la URL <code>/documentos</code> con el directorio físico
+                            <code>/var/www/web2/documentos</code>.
+                        </li>
+                        <li>Habilita el listado del contenido del directorio.</li>
+                        <li>Ajusta el ancho de los nombres de los ficheros para que se muestren completos.</li>
+                        <li>Permite el acceso al recurso desde cualquier IP de la red.</li>
+                    </ul>
+
+                    <img src="images/captura29.png" alt="CAPTURA29">
+
+                    <p><strong>Paso 3: Comprobación y reinicio del servicio Apache</strong></p>
+                    <p>
+                        Verificar que la configuración es correcta y reiniciar Apache para aplicar
+                        los cambios:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura30.png" alt="CAPTURA30">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>
+                        Desde el navegador web, acceder al servidor web nº 2 y a su directorio
+                        <code>documentos</code>:
+                    </p>
+
+                    <pre><code>http://192.168.60.122:81/documentos/</code></pre>
+
+                    <img src="images/captura31.png" alt="CAPTURA31">
+
+                    <p>
+                        El listado del directorio se muestra correctamente, con los nombres de los
+                        ficheros completos y sin cortes ni solapamientos.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        El uso de la directiva <code>IndexOptions NameWidth=*</code> mejora la
+                        usabilidad y legibilidad del servidor web al mostrar correctamente los
+                        nombres de los ficheros en los listados de directorios.
+                    </p>
+                    <p>
+                        Esta configuración se aplica de forma controlada y explícita desde los
+                        ficheros de configuración de Apache, manteniendo una administración clara
+                        y segura del servidor web y evitando soluciones improvisadas.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">8</span>
+          PRÁCTICA 10 · Protección del directorio fotos_protegidas (Servidor
+                    nº 3)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Proteger el acceso al directorio <code>imagenes/fotos_protegidas</code> del servidor nº 3,
+                        que deberá crearse previamente, usando:
+                    </p>
+                    <ul>
+                        <li>Usuario: <strong>doraemon</strong></li>
+                        <li>Contraseña: <strong>nobita2014#(12@</strong></li>
+                    </ul>
+                    <p>
+                        Este directorio contendrá 5 imágenes de Doraemon y Nobita.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Creación del directorio fotos_protegidas</strong></p>
+                    <pre><code>sudo mkdir -p /var/www/web3/imagenes/fotos_protegidas</code></pre>
+
+                    <p>Asignar los permisos adecuados en caso de que no se hereden correctamente:</p>
+                    <pre><code>sudo chown -R www-data:www-data /var/www/web3/imagenes/fotos_protegidas
+sudo chmod 755 /var/www/web3/imagenes/fotos_protegidas</code></pre>
+
+                    <img src="images/captura32.png" alt="CAPTURA32">
+
+                    <p><strong>Paso 2: Añadir las imágenes obligatorias</strong></p>
+                    <p>Descargar en el escritorio cinco imágenes de Doraemon y Nobita.</p>
+
+                    <img src="images/captura33.png" alt="CAPTURA33">
+
+                    <p>
+                        Copiar las imágenes al directorio protegido sin eliminar los archivos originales:
+                    </p>
+                    <pre><code>sudo cp /home/clara/Escritorio/*.png /var/www/web3/imagenes/fotos_protegidas/</code></pre>
+
+                    <p>Ajustar los permisos de los ficheros copiados:</p>
+                    <pre><code>sudo chown www-data:www-data /var/www/web3/imagenes/fotos_protegidas/*
+sudo chmod 644 /var/www/web3/imagenes/fotos_protegidas/*</code></pre>
+
+                    <p>Comprobar que las imágenes existen en el directorio:</p>
+                    <pre><code>ls -l /var/www/web3/imagenes/fotos_protegidas</code></pre>
+
+                    <img src="images/captura34.png" alt="CAPTURA34">
+
+                    <p><strong>Paso 3: Crear el usuario y la contraseña</strong></p>
+                    <p>
+                        Para proteger el acceso al directorio, crear un fichero de autenticación con el usuario
+                        indicado en el enunciado:
+                    </p>
+                    <pre><code>sudo htpasswd -bc /etc/apache2/.htpasswd_doraemon doraemon "nobita2014#(12@"</code></pre>
+
+                    <p>Comprobar el contenido del fichero de autenticación:</p>
+                    <pre><code>sudo cat /etc/apache2/.htpasswd_doraemon</code></pre>
+
+                    <img src="images/captura35.png" alt="CAPTURA35">
+
+                    <p><strong>Paso 4: Protección del directorio desde Apache</strong></p>
+                    <p>Editar el VirtualHost seguro del servidor web nº 3:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web3-ssl.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:45678&gt;</code>, añadir el siguiente bloque
+                        sin modificar el resto del fichero:
+                    </p>
+                    <pre><code>&lt;Directory /var/www/web3/imagenes/fotos_protegidas&gt;
+    AuthType Basic
+    AuthName "Zona protegida"
+    AuthUserFile /etc/apache2/.htpasswd_doraemon
+    Require valid-user
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura36.png" alt="CAPTURA36">
+
+                    <p>Este bloque indica que:</p>
+                    <ul>
+                        <li>Se utiliza autenticación básica.</li>
+                        <li>Se muestra el mensaje “Zona protegida” al solicitar las credenciales.</li>
+                        <li>Solo los usuarios definidos en el fichero <code>.htpasswd_doraemon</code> pueden acceder al
+                            directorio.</li>
+                    </ul>
+
+                    <p><strong>Paso 5: Aplicación de la configuración</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura37.png" alt="CAPTURA37">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>Acceder desde el navegador web a la siguiente dirección:</p>
+                    <pre><code>https://192.168.60.122:45678/imagenes/fotos_protegidas/</code></pre>
+
+                    <p>El navegador solicita usuario y contraseña.</p>
+                    <img src="images/captura38.png" alt="CAPTURA38">
+
+                    <p>
+                        Tras introducir las credenciales correctas, se muestra el contenido del directorio con
+                        las cinco imágenes.
+                    </p>
+                    <img src="images/captura39.png" alt="CAPTURA39">
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        La autenticación básica permite restringir el acceso a recursos sensibles del servidor
+                        web, evitando accesos no autorizados.
+                    </p>
+                    <p>
+                        Al implementarse sobre HTTPS, las credenciales se transmiten cifradas, lo que incrementa
+                        la seguridad del sistema.
+                    </p>
+                    <p>
+                        Esta medida cumple los criterios de administración segura exigidos en la práctica y
+                        demuestra el control de acceso a nivel de servidor sin utilizar ficheros
+                        <code>.htaccess</code>.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">9</span>
+          PRÁCTICA 11 · Redirección temporal del servidor nº 2 al servidor
+                    seguro
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Al acceder al servidor nº 2, redireccionar automáticamente al servidor seguro,
+                        mostrando durante 5 segundos un aviso previo de redirección.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Creación de la página de aviso (aviso.html)</strong></p>
+                    <p>
+                        Crear el fichero <code>aviso.html</code> en el <code>DocumentRoot</code> del servidor web nº 2:
+                    </p>
+                    <pre><code>sudo nano /var/www/web2/base/aviso.html</code></pre>
+
+                    <img src="images/captura40.png" alt="CAPTURA40">
+
+                    <p>Contenido del fichero <code>aviso.html</code>:</p>
+                    <pre><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Redirección&lt;/title&gt;
+
+&lt;meta http-equiv="refresh" content="5;url=https://192.168.60.122:45678/"&gt;
+
+&lt;style&gt;
+body {
+    background-color: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+}
+div {
+    text-align: center;
+}
+h1 {
+    font-size: 40px;
+}
+p {
+    font-size: 20px;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+&lt;div&gt;
+    &lt;h1&gt;Redirigiendo al servidor seguro&lt;/h1&gt;
+    &lt;p&gt;En unos segundos será redirigido automáticamente…&lt;/p&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+                    <img src="images/captura41.png" alt="CAPTURA41">
+
+                    <p>
+                        Esta página informa al usuario de la redirección y realiza el cambio automáticamente
+                        tras 5 segundos.
+                    </p>
+
+                    <p><strong>Paso 2: Edición del VirtualHost del servidor nº 2</strong></p>
+                    <p>Editar el fichero de configuración del servidor web nº 2:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web2.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:81&gt;</code>, añadir la siguiente directiva
+                        sin eliminar ninguna configuración existente:
+                    </p>
+                    <pre><code>DirectoryIndex aviso.html</code></pre>
+
+                    <p>El bloque debe quedar configurado de la siguiente forma:</p>
+                    <pre><code>&lt;VirtualHost *:81&gt;
+DocumentRoot /var/www/web2/base
+DirectoryIndex aviso.html
+
+Alias /documentos "/var/www/web2/documentos"
+
+&lt;Directory /var/www/web2/base&gt;
+    Require all granted
+&lt;/Directory&gt;
+
+&lt;Directory "/var/www/web2/documentos"&gt;
+    Options Indexes
+    IndexOptions NameWidth=*
+    Require all granted
+&lt;/Directory&gt;
+&lt;/VirtualHost&gt;</code></pre>
+
+                    <img src="images/captura42.png" alt="CAPTURA42">
+
+                    <p>
+                        Con esta configuración, al acceder a la raíz del servidor web nº 2 se muestra la
+                        página de aviso creada.
+                    </p>
+
+                    <p><strong>Paso 3: Aplicación de los cambios</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura43.png" alt="CAPTURA43">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>Acceder desde el navegador web al servidor nº 2:</p>
+                    <pre><code>http://192.168.60.122:81</code></pre>
+
+                    <p>Se muestra la página de aviso.</p>
+                    <img src="images/captura44.png" alt="CAPTURA44">
+
+                    <p>Tras 5 segundos, el navegador redirige automáticamente a:</p>
+                    <pre><code>https://192.168.60.122:45678/</code></pre>
+
+                    <img src="images/captura45.png" alt="CAPTURA45">
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        Esta configuración informa al usuario de la redirección antes de realizarla y
+                        fuerza el acceso al servidor web seguro mediante HTTPS, mejorando la seguridad
+                        de las comunicaciones.
+                    </p>
+                    <p>
+                        El uso de una página intermedia evita redirecciones abruptas, mejora la experiencia
+                        de usuario y permite notificar claramente el cambio de contexto, cumpliendo los
+                        criterios de administración segura y usabilidad establecidos en la práctica.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">10</span>
+          PRÁCTICA 12 · Ejecución automática de un fichero PHP con extensión
+                    personalizada en el servidor nº 1
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Configurar el servidor nº 1 para que al iniciarse en su directorio inicial ejecute
+                        automáticamente el fichero <code>inicio.hjk</code>, que contendrá código PHP,
+                        incluyendo la función <code>phpinfo()</code>.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Instalación y habilitación del soporte PHP en Apache</strong></p>
+                    <p>
+                        Para que Apache pueda interpretar código PHP, se instala el soporte necesario
+                        mediante los siguientes comandos:
+                    </p>
+                    <pre><code>sudo apt update
+sudo apt install -y php libapache2-mod-php</code></pre>
+
+                    <img src="images/captura46.png" alt="CAPTURA46">
+
+                    <p>Una vez finalizada la instalación, se reinicia el servicio Apache:</p>
+                    <pre><code>sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura47.png" alt="CAPTURA47">
+
+                    <p><strong>Paso 2: Comprobación de que PHP está cargado en Apache</strong></p>
+                    <p>
+                        Se verifica que el módulo PHP se encuentra cargado correctamente en Apache
+                        mediante el comando:
+                    </p>
+                    <pre><code>apachectl -M | grep php</code></pre>
+
+                    <img src="images/captura48.png" alt="CAPTURA48">
+
+                    <p>
+                        La aparición del módulo confirma que Apache puede ejecutar código PHP.
+                    </p>
+
+                    <p><strong>Paso 3: Asociación de la extensión .hjk con PHP</strong></p>
+                    <p>Editar el fichero de configuración global de Apache:</p>
+                    <pre><code>sudo nano /etc/apache2/apache2.conf</code></pre>
+
+                    <p>Añadir al final del fichero la siguiente directiva:</p>
+                    <pre><code>AddType application/x-httpd-php .hjk</code></pre>
+
+                    <img src="images/captura49.png" alt="CAPTURA49">
+
+                    <p>
+                        Con esta configuración se indica a Apache que los ficheros con extensión
+                        <code>.hjk</code> deben interpretarse como código PHP.
+                    </p>
+
+                    <p><strong>Paso 4: Creación del fichero PHP inicio.hjk</strong></p>
+                    <p>
+                        Crear el fichero que se ejecutará automáticamente al acceder al servidor web nº 1:
+                    </p>
+                    <pre><code>sudo nano /var/www/web1/base/inicio.hjk</code></pre>
+
+                    <pre><code>&lt;?php
+phpinfo();
+?&gt;</code></pre>
+
+                    <img src="images/captura50.png" alt="CAPTURA50">
+
+                    <p>Comprobar que el fichero tiene los permisos correctos:</p>
+                    <pre><code>ls -l /var/www/web1/base/inicio.hjk</code></pre>
+
+                    <img src="images/captura51.png" alt="CAPTURA51">
+
+                    <p><strong>Paso 5: Configuración del fichero índice en el servidor nº 1</strong></p>
+                    <p>Editar el VirtualHost del servidor web nº 1:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost&gt;</code>, asegurarse de que existe
+                        la siguiente directiva:
+                    </p>
+                    <pre><code>DirectoryIndex inicio.hjk</code></pre>
+
+                    <img src="images/captura52.png" alt="CAPTURA52">
+
+                    <p>
+                        Para que esta práctica funcione correctamente, se debe comentar o eliminar
+                        cualquier directiva de redirección configurada previamente, ya que impediría
+                        la ejecución automática del fichero <code>inicio.hjk</code>.
+                    </p>
+
+                    <p><strong>Paso 6: Comprobación y reinicio del servicio Apache</strong></p>
+                    <p>
+                        Verificar que la configuración no contiene errores y reiniciar Apache:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura53.png" alt="CAPTURA53">
+
+                    <h4>Verificación del funcionamiento</h4>
+                    <p>Acceder desde el navegador web al servidor nº 1:</p>
+                    <pre><code>http://192.168.60.122:7000</code></pre>
+
+                    <p>Se comprueba que:</p>
+                    <ul>
+                        <li>El fichero <code>inicio.hjk</code> se ejecuta automáticamente.</li>
+                        <li>
+                            Se muestra la página generada por la función <code>phpinfo()</code>,
+                            confirmando que PHP se interpreta correctamente.
+                        </li>
+                    </ul>
+
+                    <img src="images/captura54.png" alt="CAPTURA54">
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        La configuración de un índice automático mediante la directiva
+                        <code>DirectoryIndex</code> permite controlar qué fichero se ejecuta al
+                        acceder al directorio raíz del servidor, evitando la exposición del listado
+                        de archivos.
+                    </p>
+                    <p>
+                        El uso de una extensión personalizada asociada explícitamente a PHP demuestra
+                        un control avanzado del servidor Apache y permite ejecutar código dinámico de
+                        forma segura y controlada, cumpliendo los criterios de administración avanzada
+                        exigidos en la práctica.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">11</span>
+          PRÁCTICA 13 · Registro de los navegadores que acceden al servidor
+                    web
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Adaptar Apache para que queden registros de los navegadores que visitan la web.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Definición de un formato de log personalizado</strong></p>
+                    <p>
+                        Apache permite definir formatos de registro personalizados mediante la directiva
+                        <code>LogFormat</code>.
+                    </p>
+                    <p>
+                        En esta práctica se crea un formato específico que registre explícitamente el
+                        <code>User-Agent</code> del navegador.
+                    </p>
+
+                    <p>Editar el fichero de configuración global de Apache:</p>
+                    <pre><code>sudo nano /etc/apache2/apache2.conf</code></pre>
+
+                    <p>Añadir al final del fichero la siguiente directiva:</p>
+                    <pre><code>LogFormat "%h %u %t \"%r\" %>s \"%{User-agent}i\"" browserlog</code></pre>
+
+                    <img src="images/captura55.png" alt="CAPTURA55">
+
+                    <p>Este formato de log, denominado <strong>browserlog</strong>, registra la siguiente información:
+                    </p>
+                    <ul>
+                        <li>Dirección IP del cliente.</li>
+                        <li>Usuario autenticado (si existe).</li>
+                        <li>Fecha y hora del acceso.</li>
+                        <li>Petición HTTP realizada.</li>
+                        <li>Código de estado devuelto por el servidor.</li>
+                        <li>Navegador utilizado (User-Agent).</li>
+                    </ul>
+
+                    <p><strong>Paso 2: Configuración del fichero de registro de navegadores</strong></p>
+                    <p>
+                        Indicar a Apache que utilice el formato definido anteriormente y que guarde la
+                        información en un fichero de log independiente.
+                    </p>
+                    <p>En el mismo fichero (<code>apache2.conf</code>), añadir la siguiente directiva:</p>
+                    <pre><code>CustomLog /var/log/apache2/browser.log browserlog</code></pre>
+
+                    <img src="images/captura56.png" alt="CAPTURA56">
+
+                    <p>
+                        Con esta configuración se crea un fichero de registro específico para almacenar
+                        los accesos clasificados por navegador.
+                    </p>
+
+                    <p><strong>Paso 3: Comprobación de los permisos del directorio de logs</strong></p>
+                    <p>
+                        Apache necesita permisos de escritura en el directorio de logs para poder registrar
+                        la información correctamente.
+                    </p>
+                    <p>Comprobar los permisos del directorio:</p>
+                    <pre><code>ls -ld /var/log/apache2</code></pre>
+
+                    <img src="images/captura57.png" alt="CAPTURA57">
+
+                    <p>
+                        No es necesario modificar los permisos si el directorio pertenece al sistema y
+                        Apache ya puede escribir en él.
+                    </p>
+
+                    <p><strong>Paso 4: Aplicación de la configuración</strong></p>
+                    <p>
+                        Comprobar la sintaxis de la configuración y reiniciar el servicio Apache para
+                        aplicar los cambios:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura58.png" alt="CAPTURA58">
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p><strong>Paso 1: Generación de accesos desde el navegador</strong></p>
+                    <p>Acceder desde el navegador web a cualquiera de los servidores configurados, por ejemplo:</p>
+                    <pre><code>http://192.168.60.122:7000
+http://192.168.60.122:81
+https://192.168.60.122:45678</code></pre>
+
+                    <p><strong>Paso 2: Verificación del fichero de log</strong></p>
+                    <p>Desde la terminal, comprobar el contenido del fichero de registro:</p>
+                    <pre><code>sudo tail /var/log/apache2/browser.log</code></pre>
+
+                    <p>Se comprueba que:</p>
+                    <ul>
+                        <li>Aparecen nuevas líneas por cada acceso realizado.</li>
+                        <li>Se identifica claramente el navegador utilizado (Firefox, Chrome, etc.).</li>
+                    </ul>
+
+                    <img src="images/captura59.png" alt="CAPTURA59">
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        El registro del navegador utilizado por los clientes permite al administrador del
+                        servidor analizar el tipo de navegadores que acceden a la web, detectar accesos
+                        desde navegadores obsoletos o potencialmente inseguros y obtener información útil
+                        para auditorías y análisis de tráfico.
+                    </p>
+                    <p>
+                        La separación de este registro en un fichero específico mejora la organización de
+                        los logs y facilita su posterior procesamiento automático, cumpliendo criterios
+                        de administración avanzada y segura del servidor web.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">12</span>
+          PRÁCTICA 14 · Conteo de visitas por navegador a partir de los
+                    registros
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Crear un script en Linux o un programa en PHP que cuente cuántas visitas se han
+                        producido por cada navegador, leyendo los ficheros de log.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Creación del script de conteo de navegadores</strong></p>
+                    <p>
+                        Se crea un script en una ruta estándar del sistema para su ejecución directa como
+                        comando:
+                    </p>
+                    <pre><code>sudo nano /usr/local/bin/contar_navegadores.sh</code></pre>
+
+                    <p>Contenido del script:</p>
+                    <pre><code>#!/bin/bash
+echo "Conteo de visitas por navegador:"
+echo "--------------------------------"
+awk -F\" '{print $4}' /var/log/apache2/browser.log | sort | uniq -c | sort -nr</code></pre>
+
+                    <img src="images/captura60.png" alt="CAPTURA60">
+
+                    <p>Este script realiza las siguientes acciones:</p>
+                    <ul>
+                        <li>Lee el fichero de log <code>/var/log/apache2/browser.log</code>.</li>
+                        <li>Extrae el campo correspondiente al <em>User-Agent</em> del navegador.</li>
+                        <li>Ordena los resultados.</li>
+                        <li>Cuenta cuántas veces aparece cada navegador.</li>
+                        <li>Muestra el resultado ordenado de mayor a menor número de accesos.</li>
+                    </ul>
+
+                    <p><strong>Paso 2: Asignación de permisos de ejecución</strong></p>
+                    <p>
+                        Dar permisos de ejecución al script para poder ejecutarlo como un comando del
+                        sistema:
+                    </p>
+                    <pre><code>sudo chmod +x /usr/local/bin/contar_navegadores.sh</code></pre>
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p>Ejecutar el script desde la terminal:</p>
+                    <pre><code>/usr/local/bin/contar_navegadores.sh</code></pre>
+
+                    <img src="images/captura61.png" alt="CAPTURA61">
+
+                    <p>Tras ejecutar el script de conteo de navegadores, se obtiene el siguiente resultado:</p>
+                    <ul>
+                        <li>6 accesos realizados desde el navegador Mozilla Firefox sobre sistema Linux.</li>
+                        <li>
+                            4 accesos sin identificación de navegador, correspondientes a peticiones que no
+                            incluyen la cabecera <em>User-Agent</em>.
+                        </li>
+                    </ul>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        El análisis automático de los registros del servidor permite conocer los navegadores
+                        más utilizados por los usuarios, detectar accesos anómalos o automatizados y
+                        facilitar tareas de auditoría y monitorización del servidor web.
+                    </p>
+                    <p>
+                        El uso de un script en Linux basado en herramientas estándar como
+                        <code>awk</code>, <code>sort</code> y <code>uniq</code> proporciona una solución
+                        eficiente, reutilizable y fácilmente ampliable, cumpliendo los criterios de
+                        administración avanzada y gestión segura de servidores web exigidos en la práctica.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">13</span>
+          PRÁCTICA 15 · Protección completa del servidor web nº 2 mediante
+                    autenticación
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Proteger todos los directorios del servidor web nº 2, sin utilizar ficheros
+                        <code>.htaccess</code>, mediante autenticación básica con las siguientes credenciales:
+                    </p>
+                    <ul>
+                        <li>Usuario: <strong>pepito456</strong></li>
+                        <li>Contraseña: <strong>secreto1134</strong></li>
+                    </ul>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Creación del usuario y la contraseña de autenticación</strong></p>
+                    <p>
+                        Se crea un fichero de autenticación global y el usuario solicitado mediante el
+                        siguiente comando:
+                    </p>
+                    <pre><code>sudo htpasswd -bc /etc/apache2/.htpasswd_pepito pepito456 "secreto1134"</code></pre>
+
+                    <img src="images/captura62.png" alt="CAPTURA62">
+
+                    <p>
+                        Este fichero almacenará de forma segura las credenciales necesarias para acceder al
+                        servidor web nº 2.
+                    </p>
+
+                    <p><strong>Paso 2: Edición del VirtualHost del servidor web nº 2</strong></p>
+                    <p>
+                        Editar el fichero de configuración del servidor web nº 2:
+                    </p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web2.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:81&gt;</code>, sin eliminar ninguna
+                        configuración existente, añadir el siguiente bloque para proteger todo el contenido
+                        del servidor:
+                    </p>
+                    <pre><code>&lt;Directory /var/www/web2&gt;
+    AuthType Basic
+    AuthName "Servidor protegido"
+    AuthUserFile /etc/apache2/.htpasswd_pepito
+    Require valid-user
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura63.png" alt="CAPTURA63">
+
+                    <p>
+                        Con esta configuración se fuerza la autenticación para acceder a cualquier recurso
+                        alojado en el servidor web nº 2.
+                    </p>
+
+                    <p><strong>Paso 3: Comprobación de la sintaxis y aplicación de los cambios</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura64.png" alt="CAPTURA64">
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p>
+                        Al acceder a la dirección:
+                    </p>
+                    <pre><code>http://192.168.60.122:81/</code></pre>
+
+                    <p>
+                        no aparece la ventana de autenticación y el navegador redirige directamente al
+                        servidor web nº 3.
+                    </p>
+
+                    <p>
+                        Esto ocurre porque en la Práctica 11 se configuró una redirección automática desde
+                        el servidor web nº 2 al servidor seguro, lo que provoca que el navegador sea enviado
+                        fuera del servidor nº 2 antes de que Apache pueda solicitar las credenciales.
+                    </p>
+
+                    <p>Por este motivo:</p>
+                    <ul>
+                        <li>No aparece la autenticación.</li>
+                        <li>Se produce la redirección automática al servidor nº 3.</li>
+                        <li>No es posible comprobar la protección del servidor nº 2 mientras la redirección esté activa.
+                        </li>
+                    </ul>
+
+                    <p>
+                        La práctica 15 no puede funcionar mientras la práctica 11 esté activa.
+                    </p>
+
+                    <p>
+                        Para poder comprobar correctamente la autenticación del servidor web nº 2, es
+                        necesario desactivar temporalmente la redirección configurada en la práctica 11.
+                    </p>
+
+                    <p><strong>Paso 4: Edición del VirtualHost del servidor nº 2</strong></p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web2.conf</code></pre>
+
+                    <p><strong>Paso 5: Comentado de la redirección (sin eliminarla)</strong></p>
+                    <pre><code># DirectoryIndex aviso.html</code></pre>
+
+                    <img src="images/captura65.png" alt="CAPTURA65">
+
+                    <p><strong>Paso 6: Aplicación de los cambios</strong></p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura66.png" alt="CAPTURA66">
+
+                    <h4>Verificación final</h4>
+
+                    <p>Al acceder a:</p>
+                    <pre><code>http://192.168.60.122:81/</code></pre>
+
+                    <p>Aparece la ventana de autenticación.</p>
+
+                    <p>Introduciendo:</p>
+                    <ul>
+                        <li>Usuario: <strong>pepito456</strong></li>
+                        <li>Contraseña: <strong>secreto1134</strong></li>
+                    </ul>
+
+                    <p>Se permite el acceso al contenido del servidor.</p>
+
+                    <img src="images/captura67.png" alt="CAPTURA67">
+                    <img src="images/captura68.png" alt="CAPTURA68">
+
+                    <p>Sin credenciales válidas:</p>
+                    <ul>
+                        <li>El acceso es denegado.</li>
+                    </ul>
+
+                    <img src="images/captura69.png" alt="CAPTURA69">
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        La autenticación básica restringe el acceso al servidor web nº 2 únicamente a
+                        usuarios autorizados, evitando accesos no deseados.
+                    </p>
+                    <p>
+                        Al configurarse directamente en Apache y sin utilizar ficheros
+                        <code>.htaccess</code>, se mejora la seguridad mediante una administración
+                        centralizada, más controlada y coherente con los criterios de administración segura
+                        exigidos en la práctica.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">14</span>
+          PRÁCTICA 17 · Redirección al servidor nº 3 cuando el recurso no
+                    exista
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Redireccionar automáticamente a la raíz del servidor web nº 3 cuando el recurso
+                        solicitado no exista en el servidor web nº 1.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Edición del VirtualHost del servidor nº 1</strong></p>
+                    <p>
+                        Abrir el fichero de configuración del servidor web nº 1:
+                    </p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:7000&gt;</code>, añadir o modificar la
+                        directiva <code>ErrorDocument 404</code> para que quede configurada de la siguiente
+                        forma:
+                    </p>
+                    <pre><code>ErrorDocument 404 https://192.168.60.122:45678/</code></pre>
+
+                    <p>
+                        Con esta directiva se indica a Apache que, cuando se produzca un error 404
+                        (recurso no encontrado) en el servidor web nº 1, se redirija automáticamente al
+                        servidor web nº 3.
+                    </p>
+
+                    <img src="images/captura77.png" alt="CAPTURA77">
+
+                    <p><strong>Paso 2: Aplicación de los cambios</strong></p>
+                    <p>
+                        Comprobar la sintaxis de la configuración y reiniciar el servicio Apache:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura78.png" alt="CAPTURA78">
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p>
+                        Desde el navegador, al acceder a un recurso inexistente del servidor web nº 1,
+                        por ejemplo:
+                    </p>
+                    <pre><code>http://192.168.60.122:7000/esto_no_existe.html</code></pre>
+
+                    <img src="images/captura79.png" alt="CAPTURA79">
+
+                    <p>
+                        El servidor no muestra la página de error local, sino que redirige automáticamente
+                        a la raíz del servidor web nº 3, cargando correctamente la página principal del
+                        servidor seguro.
+                    </p>
+
+                    <p>
+                        Este comportamiento confirma que la directiva
+                        <code>ErrorDocument 404</code> está correctamente configurada y que la redirección
+                        se realiza de forma automática cuando el recurso solicitado no existe.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        Esta configuración permite centralizar el tratamiento de errores en un servidor
+                        seguro, evitando mostrar información innecesaria sobre el servidor web nº 1.
+                    </p>
+                    <p>
+                        La redirección automática mejora la experiencia del usuario y refuerza la seguridad
+                        al dirigir el tráfico hacia el servidor web nº 3, que ofrece acceso mediante HTTPS.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">15</span>
+          PRÁCTICA 18 · Mostrar documentos del servidor nº 2 mediante alias en
+                    la raíz
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Mostrar mediante alias y sin redirección los contenidos del directorio
+                        <code>documentos</code> del servidor web nº 2 al acceder a su raíz.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Comprobación del directorio documentos</strong></p>
+                    <p>
+                        Se verifica que el directorio <code>documentos</code> existe y contiene ficheros:
+                    </p>
+                    <pre><code>ls /var/www/web2/documentos</code></pre>
+
+                    <img src="images/captura80.png" alt="CAPTURA80">
+
+                    <p><strong>Paso 2: Edición del VirtualHost del servidor nº 2</strong></p>
+                    <p>
+                        Se modifica el VirtualHost para que la raíz del servidor apunte directamente al
+                        directorio <code>documentos</code> mediante un alias.
+                    </p>
+
+                    <p>Editar el fichero de configuración del servidor web nº 2:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web2.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:81&gt;</code>, se añade o ajusta la
+                        siguiente directiva:
+                    </p>
+                    <pre><code>Alias / /var/www/web2/documentos/</code></pre>
+
+                    <p>
+                        De este modo, al acceder a la raíz del servidor, Apache sirve directamente el
+                        contenido del directorio <code>documentos</code> sin realizar redirecciones
+                        externas.
+                    </p>
+
+                    <p>Se mantiene la configuración del listado de directorios:</p>
+                    <pre><code>&lt;Directory /var/www/web2/documentos&gt;
+    Options Indexes
+    IndexOptions NameWidth=*
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura81.png" alt="CAPTURA81">
+
+                    <p><strong>Paso 3: Aplicación de los cambios</strong></p>
+                    <p>
+                        Comprobar la sintaxis de la configuración y reiniciar el servicio Apache:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura82.png" alt="CAPTURA82">
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p>
+                        Desde un navegador web, al acceder a:
+                    </p>
+                    <pre><code>http://192.168.60.122:81/</code></pre>
+
+                    <p>
+                        se muestra directamente el listado del contenido del directorio
+                        <code>documentos</code>, apareciendo la página <em>Index of /</em> generada por
+                        Apache.
+                    </p>
+
+                    <img src="images/captura83.png" alt="CAPTURA83">
+
+                    <p>
+                        En el listado se visualizan correctamente los ficheros (doc1.doc, doc2.doc, etc.),
+                        con los nombres completos y sin redirección de la URL, confirmando que el acceso se
+                        realiza mediante un alias y no mediante una redirección.
+                    </p>
+
+                    <p>
+                        Este comportamiento verifica que la directiva
+                        <code>Alias / /var/www/web2/documentos/</code> está correctamente configurada y que
+                        Apache sirve el contenido del directorio <code>documentos</code> desde la raíz del
+                        servidor web nº 2.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        Esta configuración simplifica el acceso a los contenidos del servidor web nº 2 al
+                        exponer directamente el directorio <code>documentos</code> desde la raíz del sitio.
+                    </p>
+                    <p>
+                        El uso de un alias permite una administración clara y controlada del servidor web,
+                        evitando redirecciones innecesarias y manteniendo una estructura organizada y fácil
+                        de mantener.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">16</span>
+          PRÁCTICA 19 · Acceso al directorio documentos mediante alias docs
+                    (Servidor nº 1)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Acceder mediante alias al directorio <code>documentos</code> tecleando
+                        <code>docs</code> en la URL del servidor web nº 1.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Comprobación del directorio documentos</strong></p>
+                    <p>
+                        Se verifica que el directorio <code>documentos</code> existe y contiene los
+                        ficheros correspondientes:
+                    </p>
+                    <pre><code>ls /var/www/web1/documentos</code></pre>
+
+                    <img src="images/captura84.png" alt="CAPTURA84">
+
+                    <p><strong>Paso 2: Edición del VirtualHost del servidor nº 1</strong></p>
+                    <p>
+                        Se configura un alias que permita acceder al directorio
+                        <code>documentos</code> utilizando la ruta <code>/docs</code>.
+                    </p>
+
+                    <p>Editar el fichero de configuración del servidor web nº 1:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <p>Añadir la siguiente directiva:</p>
+                    <pre><code>Alias /docs /var/www/web1/documentos</code></pre>
+
+                    <p>Y definir el acceso al directorio asociado al alias:</p>
+                    <pre><code>&lt;Directory /var/www/web1/documentos&gt;
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura85.png" alt="CAPTURA85">
+
+                    <p>
+                        Esta configuración permite que Apache mapee internamente la URL
+                        <code>/docs</code> con el directorio real del sistema de ficheros, sin modificar
+                        la URL mostrada al usuario.
+                    </p>
+
+                    <p><strong>Paso 3: Aplicación de los cambios</strong></p>
+                    <p>
+                        Comprobar la sintaxis de la configuración y reiniciar el servicio Apache:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura86.png" alt="CAPTURA86">
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p>Desde un navegador web se accede a:</p>
+                    <pre><code>http://192.168.60.122:7000/docs</code></pre>
+
+                    <img src="images/captura87.png" alt="CAPTURA87">
+
+                    <p>
+                        Se muestra correctamente el contenido del directorio
+                        <code>documentos</code> del servidor web nº 1.
+                    </p>
+                    <p>
+                        La URL permanece como <code>/docs</code> y no se realiza ninguna redirección,
+                        confirmando que el acceso se efectúa mediante un alias configurado en Apache.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        El uso de alias permite ofrecer rutas de acceso más claras y controladas sin
+                        modificar la estructura real del sistema de archivos.
+                    </p>
+                    <p>
+                        Esta técnica mejora la organización del servidor web y facilita su
+                        administración, manteniendo una configuración limpia, segura y fácilmente
+                        mantenible.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">17</span>
+          PRÁCTICA 20 · Acceso a URLs sin distinción entre mayúsculas y
+                    minúsculas (Servidor nº 3)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Permitir que las URLs del servidor web nº 3 sean accesibles
+                        independientemente del uso de mayúsculas o minúsculas.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Habilitación del módulo necesario de Apache</strong></p>
+                    <p>
+                        Apache utiliza el módulo <code>speling</code> (nombre intencionadamente mal
+                        escrito) para corregir automáticamente diferencias en el uso de mayúsculas
+                        y minúsculas en las URLs.
+                    </p>
+
+                    <p>Activar el módulo:</p>
+                    <pre><code>sudo a2enmod speling</code></pre>
+
+                    <img src="images/captura88.png" alt="CAPTURA88">
+
+                    <p><strong>Paso 2: Reinicio de Apache para aplicar el módulo</strong></p>
+                    <p>
+                        Reiniciar el servicio Apache para cargar el módulo activado:
+                    </p>
+                    <pre><code>sudo systemctl restart apache2</code></pre>
+
+                    <p><strong>Paso 3: Activación de la corrección de mayúsculas y minúsculas</strong></p>
+                    <p>
+                        Editar el VirtualHost seguro del servidor web nº 3:
+                    </p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web3-ssl.conf</code></pre>
+
+                    <img src="images/captura89.png" alt="CAPTURA89">
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:45678&gt;</code>, sin eliminar
+                        ninguna configuración existente, añadir la siguiente directiva:
+                    </p>
+                    <pre><code>CheckSpelling On</code></pre>
+
+                    <p>
+                        Además, dentro del bloque correspondiente al directorio de imágenes,
+                        habilitar también la corrección:
+                    </p>
+                    <pre><code>&lt;Directory /var/www/web3/imagenes&gt;
+    Options Indexes
+    Require all granted
+    CheckSpelling On
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura90.png" alt="CAPTURA90">
+
+                    <p>
+                        Con esta configuración, Apache corrige automáticamente las diferencias de
+                        mayúsculas y minúsculas al acceder a los recursos.
+                    </p>
+
+                    <p><strong>Paso 4: Comprobación de la configuración y reinicio</strong></p>
+                    <p>
+                        Verificar la sintaxis de la configuración y reiniciar Apache:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura91.png" alt="CAPTURA91">
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p>
+                        Desde el navegador web, se accede al mismo recurso utilizando distintas
+                        combinaciones de mayúsculas y minúsculas, por ejemplo:
+                    </p>
+                    <pre><code>https://192.168.60.122:45678/imagenes/mayusminus.jpg</code></pre>
+
+                    <img src="images/captura92.png" alt="CAPTURA92">
+
+                    <p>y</p>
+
+                    <pre><code>https://192.168.60.122:45678/imagenes/MAYUSMINUS.jpg</code></pre>
+
+                    <img src="images/captura93.png" alt="CAPTURA93">
+
+                    <p>
+                        En ambos casos, el servidor devuelve correctamente el recurso solicitado,
+                        confirmando que la corrección automática de mayúsculas y minúsculas funciona
+                        de forma adecuada.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        El uso del módulo <code>mod_speling</code> mejora la usabilidad del servidor
+                        web al evitar errores 404 provocados por diferencias en el uso de mayúsculas
+                        y minúsculas en las URLs.
+                    </p>
+                    <p>
+                        Esta configuración facilita el acceso a los recursos sin comprometer la
+                        seguridad del servidor y contribuye a una experiencia de usuario más
+                        tolerante y controlada.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">18</span>
+          PRÁCTICA 21 · Sustitución automática de docs por documentos
+                    (Servidor nº 1)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Hacer que al teclear la cadena <code>docs</code> en una URL se sustituya
+                        automáticamente por <code>documentos</code>.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Edición del VirtualHost del servidor nº 1</strong></p>
+                    <p>
+                        Editar el fichero de configuración del servidor web nº 1:
+                    </p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <p>
+                        Dentro del bloque <code>&lt;VirtualHost *:7000&gt;</code>, añadir las
+                        siguientes directivas sin eliminar ninguna configuración existente:
+                    </p>
+                    <pre><code>RedirectMatch 301 ^/docs(.*)$ /documentos$1
+Alias /documentos /var/www/web1/documentos</code></pre>
+
+                    <p>Además, definir el acceso al directorio asociado:</p>
+                    <pre><code>&lt;Directory /var/www/web1/documentos&gt;
+    Require all granted
+    Options Indexes
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura94.png" alt="CAPTURA94">
+
+                    <p>
+                        Con esta configuración:
+                    </p>
+                    <ul>
+                        <li>Cualquier acceso a una URL que contenga <code>/docs</code> se redirige automáticamente a
+                            <code>/documentos</code>.
+                        </li>
+                        <li>El alias <code>/documentos</code> apunta internamente al directorio real del servidor.</li>
+                        <li>El acceso al contenido se realiza de forma controlada y transparente.</li>
+                    </ul>
+
+                    <p><strong>Paso 2: Aplicación de los cambios</strong></p>
+                    <p>
+                        Comprobar la sintaxis de la configuración y reiniciar el servicio Apache:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p>Desde el navegador web, al acceder a:</p>
+                    <pre><code>http://192.168.60.122:7000/docs</code></pre>
+
+                    <p>la URL se sustituye automáticamente por:</p>
+                    <pre><code>http://192.168.60.122:7000/documentos</code></pre>
+
+                    <img src="images/captura95.png" alt="CAPTURA95">
+
+                    <p>Asimismo, el acceso directo a:</p>
+                    <pre><code>http://192.168.60.122:7000/documentos</code></pre>
+
+                    <img src="images/captura96.png" alt="CAPTURA96">
+
+                    <p>
+                        Muestra correctamente el contenido del directorio <code>documentos</code>.
+                    </p>
+                    <p>
+                        Este comportamiento confirma que la sustitución automática de la cadena
+                        <code>docs</code> por <code>documentos</code> funciona correctamente.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        La directiva <code>RedirectMatch</code> permite normalizar las URLs y
+                        mantener coherencia en las rutas de acceso al contenido del servidor.
+                    </p>
+                    <p>
+                        La combinación de redirección y alias facilita la administración del
+                        servidor web, mejora la claridad de las URLs y permite reorganizar el acceso
+                        a los recursos sin modificar la estructura física del sistema de archivos.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">19</span>
+          PRÁCTICA 22 · Restricción de acceso por IP al directorio
+                    fotos_protegidas (Servidor nº 3)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Restringir el acceso al directorio <code>fotos_protegidas</code> para que
+                        solo sea accesible desde las dos IP activas anterior y posterior a la IP
+                        propia.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Edición del VirtualHost HTTPS del servidor nº 3</strong></p>
+                    <p>
+                        Se edita el fichero de configuración del servidor web seguro:
+                    </p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web3-ssl.conf</code></pre>
+
+                    <p>
+                        Dentro del fichero, se mantiene la configuración de autenticación básica y
+                        se añade la restricción por direcciones IP en el bloque correspondiente al
+                        directorio protegido:
+                    </p>
+
+                    <pre><code>&lt;Directory /var/www/web3/imagenes/fotos_protegidas&gt;
+    AuthType Basic
+    AuthName "Zona protegida"
+    AuthUserFile /etc/apache2/.htpasswd_doraemon
+
+    Require ip 192.168.60.121
+    Require ip 192.168.60.122
+    Require ip 192.168.60.123
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura97.png" alt="CAPTURA97">
+
+                    <p>Con esta configuración:</p>
+                    <ul>
+                        <li>Se mantiene la autenticación mediante usuario y contraseña.</li>
+                        <li>El acceso solo se permite desde las IP indicadas.</li>
+                        <li>Apache exige que se cumpla al menos una de las direcciones IP autorizadas.</li>
+                    </ul>
+
+                    <p><strong>Paso 2: Aplicación de los cambios</strong></p>
+                    <p>
+                        Se comprueba la sintaxis de la configuración y se reinicia el servicio Apache:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura98.png" alt="CAPTURA98">
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p>
+                        Al intentar acceder desde la IP <code>192.168.60.22</code>, el acceso queda
+                        bloqueado porque esa dirección no está incluida en las IP permitidas
+                        (<code>192.168.60.121</code>, <code>192.168.60.122</code> y
+                        <code>192.168.60.123</code>).
+                    </p>
+
+                    <img src="images/captura99.png" alt="CAPTURA99">
+
+                    <p>
+                        Al acceder desde una IP autorizada (por ejemplo desde el propio servidor con
+                        IP <code>192.168.60.122</code>), el servidor solicita usuario y contraseña,
+                        y tras introducir credenciales válidas se permite el acceso al contenido del
+                        directorio.
+                    </p>
+
+                    <img src="images/captura100.png" alt="CAPTURA100">
+                    <img src="images/captura101.png" alt="CAPTURA101">
+
+                    <p>
+                        Este comportamiento confirma que la restricción por IP se aplica
+                        correctamente y que el directorio solo es accesible desde las direcciones
+                        autorizadas.
+                    </p>
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        La restricción de acceso por dirección IP, combinada con la autenticación
+                        básica, permite limitar el acceso al directorio
+                        <code>fotos_protegidas</code> únicamente a usuarios y equipos autorizados
+                        dentro de la red.
+                    </p>
+                    <p>
+                        Esta configuración añade una capa adicional de seguridad al servidor web nº
+                        3, reduciendo el riesgo de accesos no autorizados y permitiendo una
+                        administración centralizada del control de acceso sin utilizar ficheros
+                        <code>.htaccess</code>.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">20</span>
+          PRÁCTICA 23 · Creación de un subdirectorio accesible sin
+                    restricciones manteniendo la protección del directorio padre (Servidor nº 3)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>Objetivo</h4>
+                    <p>
+                        Crear un directorio <code>fotos_protegidas2</code>, dependiente de
+                        <code>fotos_protegidas</code>, accesible sin restricciones, manteniendo la
+                        protección del directorio padre.
+                    </p>
+
+                    <h4>Configuración realizada</h4>
+
+                    <p><strong>Paso 1: Creación del directorio fotos_protegidas2</strong></p>
+                    <p>
+                        Se crea el nuevo directorio dentro del directorio protegido:
+                    </p>
+                    <pre><code>sudo mkdir -p /var/www/web3/imagenes/fotos_protegidas/fotos_protegidas2</code></pre>
+
+                    <p>
+                        Se asignan los permisos adecuados para que Apache pueda acceder al contenido:
+                    </p>
+                    <pre><code>sudo chown -R www-data:www-data /var/www/web3/imagenes/fotos_protegidas/fotos_protegidas2
+sudo chmod 755 /var/www/web3/imagenes/fotos_protegidas/fotos_protegidas2</code></pre>
+
+                    <img src="images/captura102.png" alt="CAPTURA102">
+
+                    <p><strong>Paso 2: Edición del VirtualHost HTTPS del servidor nº 3</strong></p>
+                    <p>
+                        Se edita el fichero de configuración del servidor web seguro:
+                    </p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web3-ssl.conf</code></pre>
+
+                    <img src="images/captura103.png" alt="CAPTURA103">
+
+                    <p>
+                        Dentro del fichero, se mantiene la protección del directorio padre
+                        <code>fotos_protegidas</code> y se añade un bloque específico para el
+                        subdirectorio <code>fotos_protegidas2</code> que anula la autenticación:
+                    </p>
+
+                    <pre><code>&lt;Directory /var/www/web3/imagenes/fotos_protegidas/fotos_protegidas2&gt;
+    AuthType None
+    Require all granted
+&lt;/Directory&gt;</code></pre>
+
+                    <img src="images/captura104.png" alt="CAPTURA104">
+
+                    <p>Con esta configuración:</p>
+                    <ul>
+                        <li>El directorio <code>fotos_protegidas</code> continúa protegido por autenticación e IP.</li>
+                        <li>El subdirectorio <code>fotos_protegidas2</code> es accesible sin usuario ni contraseña.</li>
+                        <li>Se sobrescriben las restricciones heredadas del directorio padre únicamente para este
+                            subdirectorio.</li>
+                    </ul>
+
+                    <p><strong>Paso 3: Aplicación de los cambios</strong></p>
+                    <p>
+                        Se comprueba la sintaxis de la configuración y se reinicia el servicio Apache:
+                    </p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <img src="images/captura105.png" alt="CAPTURA105">
+
+                    <h4>Verificación del funcionamiento</h4>
+
+                    <p><strong>Acceso al directorio padre:</strong></p>
+                    <p>
+                        Al acceder a:
+                        <br>
+                        <code>https://192.168.60.122:45678/imagenes/fotos_protegidas/</code>
+                        <br>
+                        el servidor solicita autenticación y aplica la restricción por IP.
+                    </p>
+
+                    <img src="images/captura106.png" alt="CAPTURA106">
+
+                    <p><strong>Acceso al subdirectorio:</strong></p>
+                    <p>
+                        Al acceder al subdirectorio <code>fotos_protegidas2</code>, el acceso se
+                        realiza sin solicitar autenticación.
+                    </p>
+
+                    <img src="images/captura107.png" alt="CAPTURA107">
+
+                    <h4>Justificación técnica y de seguridad</h4>
+                    <p>
+                        Esta configuración permite proteger el acceso al directorio
+                        <code>fotos_protegidas</code> del servidor web nº 3 mediante autenticación
+                        básica y restricción por direcciones IP, evitando accesos no autorizados.
+                    </p>
+                    <p>
+                        El subdirectorio <code>fotos_protegidas2</code> es accesible sin
+                        restricciones, manteniendo la protección del directorio padre y demostrando
+                        el control de acceso a nivel de servidor sin utilizar ficheros
+                        <code>.htaccess</code>.
+                    </p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">21</span>
+          Recomendaciones de uso seguro del servidor
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>Para garantizar un funcionamiento seguro y estable del servidor web Apache, se recomienda aplicar
+                        las
+                        siguientes medidas de uso y administración:</p>
+
+                    <ul>
+                        <li>Mantener el servidor Apache y el sistema operativo actualizados, aplicando periódicamente
+                            las
+                            actualizaciones de seguridad disponibles.</li>
+
+                        <li>Utilizar siempre conexiones seguras mediante HTTPS para proteger la información transmitida
+                            entre el
+                            servidor y los clientes.</li>
+
+                        <li>Limitar el acceso a recursos sensibles mediante autenticación y restricciones por dirección
+                            IP siempre
+                            que sea posible.</li>
+
+                        <li>Revisar de forma periódica los ficheros de log del servidor para detectar accesos anómalos,
+                            errores o
+                            intentos de uso indebido.</li>
+
+                        <li>Gestionar el control de acceso directamente desde los ficheros de configuración de Apache,
+                            evitando el
+                            uso de ficheros <code>.htaccess</code> en entornos controlados.</li>
+
+                        <li>Proteger adecuadamente los directorios que contengan información sensible, aplicando
+                            permisos y
+                            directivas de acceso acordes a su nivel de seguridad.</li>
+                    </ul>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">22</span>
+          Conclusiones
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>Durante el desarrollo de estas prácticas se ha trabajado de forma progresiva con la configuración
+                        avanzada
+                        del servidor web Apache, aplicando redirecciones, alias, control de errores, autenticación,
+                        restricciones
+                        por IP y gestión de permisos en directorios. Esto ha permitido comprender mejor cómo funciona
+                        Apache en un
+                        entorno real y cómo afectan las distintas directivas al comportamiento del servidor.</p>
+
+                    <p>A lo largo del proceso han surgido diversas incidencias prácticas, especialmente relacionadas con
+                        la
+                        interacción entre distintas directivas como <code>Alias</code>, <code>Redirect</code>,
+                        <code>ErrorDocument</code>, <code>AuthType</code> o <code>CheckSpelling</code>. En varios casos,
+                        configuraciones aparentemente correctas no funcionaban debido a redirecciones previas, reglas
+                        solapadas o a
+                        la herencia de configuraciones en los directorios, lo que ha obligado a revisar y ajustar
+                        cuidadosamente los
+                        ficheros de configuración.
+                    </p>
+
+                    <p>Uno de los aspectos más complejos ha sido entender cómo Apache hereda las restricciones de
+                        seguridad en los
+                        subdirectorios. Proteger un directorio padre implica automáticamente proteger sus
+                        subdirectorios, y
+                        permitir excepciones requiere una configuración explícita. Este comportamiento se ha podido
+                        comprobar en la
+                        práctica de creación de un subdirectorio accesible sin restricciones dentro de un directorio
+                        protegido,
+                        donde fue necesario redefinir el contexto de autenticación para evitar conflictos.</p>
+        </div>
+      </details>
+    </section>
+
+    <div style="text-align:center">
+      <a href="../index.html" class="btn-volver">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al portfolio
+      </a>
+    </div>
+
+    <footer class="project-footer">
+      <p>© <span class="year"></span> Clara Montaño Rodríguez · Proyecto Servidores Web</p>
+    </footer>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.year').forEach(e => e.textContent = new Date().getFullYear());
+
+      const dot=document.getElementById('p-cursor-dot'),ring=document.getElementById('p-cursor-ring'),glow=document.getElementById('p-mouse-glow');
+      let mx=0,my=0,rx=0,ry=0;
+      document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';glow.style.left=mx+'px';glow.style.top=my+'px';});
+      (function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+      document.querySelectorAll('a,button,summary').forEach(el=>{
+        el.addEventListener('mouseenter',()=>{ring.style.width='48px';ring.style.height='48px';ring.style.borderColor='var(--primary)';});
+        el.addEventListener('mouseleave',()=>{ring.style.width='34px';ring.style.height='34px';ring.style.borderColor='rgba(56,189,248,0.45)';});
+      });
+
+      (function(){
+        const c=document.getElementById('p-canvas');if(!c)return;
+        const ctx=c.getContext('2d');let W,H,pts=[];
+        function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+        function mk(){return{x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.3,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,o:Math.random()*.4+.05};}
+        function init(){resize();pts=Array.from({length:60},mk);}
+        function draw(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(56,189,248,${p.o})`;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;});requestAnimationFrame(draw);}
+        window.addEventListener('resize',init);init();draw();
+      })();
+
+      const bar=document.getElementById('read-progress');
+      window.addEventListener('scroll',()=>{const d=document.documentElement;bar.style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';});
+
+      const navTitle=document.getElementById('nav-title');
+      if(navTitle)window.addEventListener('scroll',()=>navTitle.classList.toggle('show',scrollY>200));
+
+      const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.1});
+      document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+    });
+  </script>
+</body>
+</html>

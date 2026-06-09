@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJPB3RY808"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GJPB3RY808');</script>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Proyecto FTP · Clara Montaño</title>
+  <meta name="description" content="Instalación, configuración y pruebas de un servidor FTP en Linux Mint con FileZilla Server y cliente FTP en modo texto."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style_projects.css">
+</head>
+<body class="project-page">
+  <div id="p-cursor-dot"></div>
+  <div id="p-cursor-ring"></div>
+  <div id="p-mouse-glow"></div>
+  <canvas id="p-canvas"></canvas>
+  <div id="read-progress"></div>
+
+  <nav class="project-nav">
+    <div class="project-nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al portfolio
+      </a>
+      <span class="nav-title" id="nav-title">Proyecto FTP</span>
+      <span class="nav-badge"><span class="nav-badge-dot"></span>FTP · Linux · FileZilla</span>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="project-hero reveal">
+      <div class="project-hero-eyebrow">
+        <span style="width:7px;height:7px;background:var(--secondary);border-radius:50%;box-shadow:0 0 8px var(--secondary);display:inline-block"></span>
+        Proyecto de sistemas · DAW2
+      </div>
+      <h1>Servidor FTP en Linux Mint<br><span style="color:var(--primary)">con FileZilla Server</span></h1>
+      <p>
+        Instalación y configuración de un servidor FTP en Linux Mint con FileZilla Server.
+        Pruebas de conexión, transferencia y gestión de archivos desde un cliente FTP en modo texto
+        en una máquina virtual independiente.
+      </p>
+      <div class="tech-tags"><span class="tech-tag">Linux Mint</span><span class="tech-tag">FileZilla Server</span><span class="tech-tag">FTP</span><span class="tech-tag">VirtualBox</span><span class="tech-tag">systemctl</span><span class="tech-tag">chmod</span><span class="tech-tag">PAM</span></div>
+      <a class="btn-pdf" href="ftp_linux_mint_filezilla_server.pdf" download>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Descargar PDF
+      </a>
+    </header>
+
+    <section class="accordion" aria-label="Secciones del proyecto FTP">
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">1</span>
+          Escenario
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>
+                        Esta práctica tiene como objetivo instalar, configurar y comprobar el funcionamiento de un
+                        servidor FTP
+                        en Linux Mint utilizando FileZilla Server, así como realizar pruebas de transferencia desde un
+                        cliente FTP
+                        de texto situado en otra máquina virtual.
+                    </p>
+
+                    <p>Las conexiones se realizarán mediante IP local, en este caso:</p>
+                    <ul>
+                        <li><strong>Servidor FTP:</strong> 192.168.1.79</li>
+                        <li><strong>Cliente FTP:</strong> 192.168.1.56</li>
+                    </ul>
+        </div>
+      </details>
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">2</span>
+          Objetivo general
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<ul>
+                        <li>Instalar FileZilla Server en Linux Mint.</li>
+                        <li>Habilitar el servicio y verificar el puerto 21.</li>
+                        <li>Crear un directorio personalizado del alumno: <code>/ftp_clara_montano_rodriguez</code>.
+                        </li>
+                        <li>Modificar settings.xml para permitir FTP sin cifrado.</li>
+                        <li>Realizar pruebas de conexión y transferencia desde un cliente FTP.</li>
+                        <li>Documentar el proceso mediante capturas.</li>
+                    </ul>
+        </div>
+      </details>
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">3</span>
+          Verificación previa de la conectividad entre servidor y cliente
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>
+                        Antes de iniciar la configuración del servidor FTP, realiza una comprobación inicial de
+                        conectividad entre
+                        las dos máquinas virtuales del entorno: servidor-dns (192.168.1.79) y cliente-dns
+                        (192.168.1.56).
+                    </p>
+
+                    <p>
+                        El objetivo de esta verificación es asegurar que ambas máquinas se encuentran correctamente
+                        integradas en la
+                        red local mediante el Adaptador Puente de VirtualBox, y que pueden comunicarse entre sí sin
+                        restricciones,
+                        requisito indispensable para el funcionamiento posterior del servicio FTP.
+                    </p>
+
+                    <p>Desde cliente-dns hacia el servidor:</p>
+                    <pre><code>ping -c 4 192.168.1.79</code></pre>
+
+                    <p>Desde servidor-dns hacia el cliente:</p>
+                    <pre><code>ping -c 4 192.168.1.56</code></pre>
+
+                    <img src="images/captura01.png">
+
+                    <p>
+                        En ambos casos, la respuesta fue satisfactoria, obteniéndose un 0% de pérdida de paquetes, lo
+                        que confirma
+                        que la comunicación entre ambas máquinas es estable y que la asignación correcta de direcciones
+                        IP dentro
+                        de la red local se realizó correctamente.
+                    </p>
+
+                    <p>
+                        Esta validación garantiza que el entorno está preparado para continuar con la instalación y
+                        configuración
+                        del servidor FTP.
+                    </p>
+        </div>
+      </details>
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">4</span>
+          1. Instalación y verificación del servidor FTP
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>
+                        Todas las acciones de este apartado se realizan en la <strong>MÁQUINA SERVIDOR</strong>.
+                    </p>
+
+                    <h3><br>1.1 Instalación del paquete .deb</h3>
+
+                    <p>
+                        Para la instalación del servidor FTP se utiliza FileZilla Server, distribuido en formato paquete
+                        .deb,
+                        compatible con sistemas basados en Debian como Linux Mint.
+                    </p>
+
+                    <p>Acceso al directorio donde se encuentra el paquete:</p>
+
+                    <pre><code>cd ~/Escritorio
+            ls</code></pre>
+
+                    <img src="images/captura02.png">
+
+                    <p>
+                        El comando cd permite cambiar de directorio, mientras que ls muestra el contenido del directorio
+                        actual.
+                    </p>
+
+                    <p>Instalación del paquete .deb:</p>
+
+                    <pre><code>sudo dpkg -i FileZilla_Server_1.12.0_x86_64-linux-gnu.deb</code></pre>
+
+                    <p>Resolución de dependencias:</p>
+
+                    <pre><code>sudo apt -f install</code></pre>
+
+                    <img src="images/captura03.png">
+                    <img src="images/captura04.png">
+
+                    <h3><br>1.2 Inicio del servicio y verificación</h3>
+
+                    <pre><code>sudo systemctl start filezilla-server</code></pre>
+
+                    <pre><code>sudo systemctl status filezilla-server</code></pre>
+
+                    <img src="images/captura05.png">
+
+                    <h3><br>1.3 Habilitar el inicio automático</h3>
+
+                    <pre><code>sudo systemctl enable filezilla-server</code></pre>
+
+                    <img src="images/captura06.png">
+
+                    <h3><br>1.4 Verificación del puerto 21</h3>
+
+                    <pre><code>sudo ss -tulnp | grep :21</code></pre>
+
+                    <img src="images/captura07.png">
+        </div>
+      </details>
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">5</span>
+          2. Creación del directorio personalizado
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>
+                        El servidor FTP debe disponer de un directorio específico para el almacenamiento de los
+                        archivos del alumno. Este directorio será el punto de trabajo durante las pruebas FTP
+                        y estará asociado al usuario del sistema.
+                    </p>
+
+                    <h3><br>2.1 Crear el directorio</h3>
+
+                    <p>
+                        Se crea un directorio personalizado en la raíz del sistema con el nombre correspondiente
+                        al alumno:
+                    </p>
+
+                    <pre><code>sudo mkdir /ftp_clara_montano_rodriguez</code></pre>
+
+                    <img src="images/captura08.png">
+
+                    <p>
+                        El uso de sudo es necesario porque el directorio se crea directamente bajo <code>/</code>,
+                        una ubicación protegida del sistema. Este directorio será utilizado como espacio de
+                        almacenamiento para las operaciones FTP realizadas posteriormente.
+                    </p>
+
+                    <h3><br>2.2 Asignar propiedad al usuario alumno</h3>
+
+                    <p>
+                        Para que el usuario del sistema <strong>alumno</strong> pueda gestionar los archivos dentro
+                        del directorio FTP, se asigna la propiedad del mismo:
+                    </p>
+
+                    <pre><code>sudo chown alumno:alumno /ftp_clara_montano_rodriguez</code></pre>
+
+                    <p>
+                        Con este comando se establece al usuario alumno como propietario del directorio y de su
+                        grupo asociado, permitiendo la gestión correcta de archivos durante las conexiones FTP.
+                    </p>
+
+                    <p>
+                        Antes de esto, necesitamos tener el usuario alumno ya que en la máquina virtual que
+                        estamos utilizando solo tenemos el usuario personal. Para crear el usuario alumno hay
+                        que ejecutar el siguiente comando:
+                    </p>
+
+                    <pre><code>sudo adduser alumno</code></pre>
+
+                    <img src="images/captura09.png">
+
+                    <p>
+                        Ahora que sí tenemos el usuario alumno podemos asignarle la propiedad del directorio
+                        a dicho usuario.
+                    </p>
+
+                    <pre><code>sudo chown alumno:alumno /ftp_clara_montano_rodriguez</code></pre>
+
+                    <p>
+                        Con este comando se establece al usuario alumno como propietario del directorio y de su
+                        grupo asociado, permitiendo la creación, modificación y eliminación de archivos durante
+                        las sesiones FTP.
+                    </p>
+
+                    <p>
+                        Y verificamos que le hemos dado correctamente la propiedad con el siguiente comando:
+                    </p>
+
+                    <pre><code>ls -ld /ftp_clara_montano_rodriguez</code></pre>
+
+                    <img src="images/captura10.png">
+
+                    <h3><br>2.3 Ajustar los permisos</h3>
+
+                    <p>
+                        Una vez creado el directorio y asignada su propiedad al usuario alumno, es necesario
+                        establecer los permisos adecuados para permitir el acceso controlado al directorio FTP.
+                    </p>
+
+                    <pre><code>sudo chmod 755 /ftp_clara_montano_rodriguez</code></pre>
+
+                    <p><strong>Explicación técnica de los permisos</strong></p>
+
+                    <ul>
+                        <li>7 (propietario) → lectura, escritura y ejecución</li>
+                        <li>5 (grupo) → lectura y ejecución</li>
+                        <li>5 (otros) → lectura y ejecución</li>
+                    </ul>
+
+                    <p>
+                        Esta configuración permite que el usuario propietario (alumno) tenga control total del
+                        directorio, mientras que otros usuarios solo pueden acceder en modo lectura, cumpliendo
+                        con una configuración segura y estándar para servicios FTP.
+                    </p>
+
+                    <p>
+                        Con el comando <code>ls -ld /ftp_clara_montano_rodriguez</code> podemos verificar los permisos.
+                    </p>
+
+                    <img src="images/captura11.png">
+        </div>
+      </details>
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">6</span>
+          3. Configuración del servidor (interfaz gráfica o fichero de texto)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>
+                        Los ajustes del servidor podrán realizarse:
+                    </p>
+
+                    <ul>
+                        <li>En la interfaz gráfica de FileZilla Server,</li>
+                        <li>o bien editando el fichero de texto:
+                            <code>/opt/filezilla-server/etc/settings.xml</code>
+                        </li>
+                    </ul>
+
+                    <p>
+                        En ambos casos deberá:
+                    </p>
+
+                    <ul>
+                        <li>Realizarse captura gráfica de cada apartado relevante.</li>
+                        <li>Exportarse un fichero adicional de configuración:
+                            <code>settings_nombre_apellido.xml</code>
+                        </li>
+                    </ul>
+
+                    <p>
+                        Ejemplo: <code>settings_juan_perez.xml</code>
+                    </p>
+
+                    <p>
+                        En este caso los ajustes del servidor FTP se van a realizar mediante la edición del
+                        fichero de configuración de FileZilla Server.
+                    </p>
+
+                    <h3><br>3.1 Modificación del fichero settings.xml</h3>
+
+                    <p>
+                        <strong>1. Localización y apertura del fichero de configuración</strong>
+                    </p>
+
+                    <p>
+                        Primero tenemos que localizar el fichero principal de configuración de FileZilla Server
+                        que se encuentra en la siguiente ruta:
+                    </p>
+
+                    <pre><code>/opt/filezilla-server/etc/settings.xml</code></pre>
+
+                    <p>
+                        <strong>2. Apertura del fichero con editor de texto</strong>
+                    </p>
+
+                    <pre><code>sudo nano /opt/filezilla-server/etc/settings.xml</code></pre>
+
+                    <img src="images/captura12.png">
+
+                    <h3><br>3.2 Cambios necesarios para permitir FTP sin cifrar</h3>
+
+                    <p>
+                        Para permitir el uso de un cliente FTP de texto, es necesario desactivar el uso
+                        obligatorio de TLS.
+                    </p>
+
+                    <p><strong>Cambios a realizar</strong></p>
+
+                    <p>
+                        Localizar las siguientes líneas:
+                    </p>
+
+                    <pre><code>&lt;tls_mode&gt;2&lt;/tls_mode&gt;</code></pre>
+
+                    <img src="images/captura13.png">
+
+                    <p>
+                        y sustituirlas por:
+                    </p>
+
+                    <pre><code>&lt;tls_mode&gt;0&lt;/tls_mode&gt;</code></pre>
+
+                    <img src="images/captura14.png">
+
+                    <p>
+                        Localizar también la línea:
+                    </p>
+
+                    <pre><code>&lt;tls min_protocol_version="2" index="6"&gt;</code></pre>
+
+                    <img src="images/captura15.png">
+
+                    <p>
+                        y modificarla por:
+                    </p>
+
+                    <pre><code>&lt;tls min_protocol_version="0" index="6"&gt;</code></pre>
+
+                    <img src="images/captura16.png">
+
+                    <p>
+                        Estos cambios permiten aceptar conexiones FTP sin cifrado TLS, requisito indispensable
+                        para el uso del cliente FTP de texto (<code>ftp</code>) desde terminal.
+                    </p>
+
+                    <img src="images/captura17.png">
+
+                    <h3><br>3.3 Guardar cambios y reiniciar</h3>
+
+                    <p>
+                        Guardar los cambios en el editor (CTRL + O, ENTER, CTRL + X) y reiniciar el servicio:
+                    </p>
+
+                    <img src="images/captura18.png">
+
+                    <p>
+                        Tras realizar las modificaciones necesarias en el fichero de configuración settings.xml
+                        para permitir conexiones FTP sin cifrado, fue necesario reiniciar el servicio FileZilla
+                        Server para que los cambios se aplicaran correctamente.
+                    </p>
+
+                    <p>
+                        El reinicio del servicio se realizó mediante el siguiente comando:
+                    </p>
+
+                    <pre><code>sudo systemctl restart filezilla-server
+sudo systemctl status filezilla-server</code></pre>
+
+                    <p>
+                        Este comando detiene y vuelve a iniciar el servicio FTP, forzando la recarga del fichero
+                        de configuración actualizado.
+                    </p>
+        </div>
+      </details>
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">7</span>
+          4. Pruebas de funcionamiento con cliente FTP de texto
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>
+                        Aunque el servidor FTP se encuentra instalado en una máquina virtual Linux Mint denominada
+                        <strong>servidor-dns</strong>, las pruebas de funcionamiento se realizan desde una máquina
+                        virtual cliente independiente, con el objetivo de verificar el correcto funcionamiento del
+                        servicio FTP en un entorno de red real.
+                    </p>
+
+                    <p>
+                        La utilización de una máquina cliente permite comprobar que el servidor FTP:
+                    </p>
+
+                    <ul>
+                        <li>Acepta conexiones remotas a través de la red</li>
+                        <li>Autentica correctamente a los usuarios del sistema</li>
+                        <li>Permite la transferencia y gestión de archivos mediante el protocolo FTP</li>
+                    </ul>
+
+                    <p>
+                        Por lo tanto, todas las acciones de este apartado se realizan en la
+                        <strong>MÁQUINA CLIENTE (192.168.1.56)</strong>.
+                    </p>
+
+                    <h3><br>Preparación previa de ficheros</h3>
+
+                    <p>
+                        Crear en el directorio local del CLIENTE los siguientes ficheros:
+                    </p>
+
+                    <pre><code>touch prueba_clara_montano_rodriguez.txt</code></pre>
+                    <pre><code>touch fichero4.log</code></pre>
+                    <pre><code>touch fichero1.txt fichero2.txt fichero3.txt</code></pre>
+
+                    <img src="images/captura19.png">
+
+                    <h3>4.1 Inicio del cliente FTP</h3>
+
+                    <p>
+                        Antes de ejecutar la secuencia de comandos FTP desde el cliente, es necesario configurar
+                        correctamente el usuario <strong>“alumno”</strong> y sus permisos desde la interfaz gráfica
+                        de administración de FileZilla Server.
+                    </p>
+
+                    <p>
+                        Si este paso no se realiza previamente:
+                    </p>
+
+                    <ul>
+                        <li>
+                            El usuario puede no autenticarse, mostrando el error:
+                            <em>“530 Login incorrecto”</em>
+                        </li>
+                        <li>
+                            bien puede autenticarse, pero no podrá crear ni modificar archivos, apareciendo el error:
+                            <em>“550 Permission denied”</em>
+                        </li>
+                    </ul>
+
+                    <p>
+                        Para evitar estos errores, realiza la siguiente configuración antes de iniciar el cliente FTP.
+                    </p>
+
+                    <h4><br>4.1.1 Acceder a la interfaz de administración de FileZilla Server</h4>
+
+                    <ul>
+                        <li>Abre FileZilla Server – Administration interface.</li>
+                        <li>Pulsa <strong>Connect to Server…</strong>.</li>
+                    </ul>
+
+                    <img src="images/captura20.png">
+
+                    <p>Conéctate al servidor local:</p>
+
+                    <ul>
+                        <li>Host: <code>localhost</code></li>
+                        <li>Puerto: <code>14148</code></li>
+                    </ul>
+
+                    <img src="images/captura21.png">
+
+                    <p>
+                        Comprueba que el estado indica
+                        <strong>Successfully connected to server localhost</strong>.
+                    </p>
+
+                    <p>
+                        Este paso es imprescindible para poder gestionar usuarios y permisos.
+                    </p>
+
+                    <img src="images/captura22.png">
+
+                    <h4><br>4.1.2 Seleccionar el usuario del sistema “alumno”</h4>
+
+                    <ul>
+                        <li>Accede a <strong>Server → Configure…</strong>.</li>
+                        <li>En el panel izquierdo, entra en <strong>Rights management → Users</strong>.</li>
+                        <li>Selecciona el usuario <strong>alumno</strong> en la lista de usuarios disponibles.</li>
+                    </ul>
+
+                    <p>
+                        Este usuario corresponde a un usuario real del sistema Linux, por lo que FileZilla Server
+                        puede usar su autenticación mediante PAM.
+                    </p>
+
+                    <img src="images/captura23.png">
+
+                    <h4><br>4.1.3 Habilitar el usuario y definir la autenticación</h4>
+
+                    <ul>
+                        <li>Marca la opción <strong>User is enabled</strong>.</li>
+                        <li>En el apartado <strong>Authentication</strong>, selecciona:</li>
+                        <li><strong>Require a password to log in</strong></li>
+                        <li>Introduce la contraseña del usuario <strong>alumno</strong>.</li>
+                    </ul>
+
+                    <p>
+                        Si no se introduce la contraseña aquí, aunque el usuario exista en el sistema, al conectarse
+                        por FTP aparecerá el error correspondiente.
+                    </p>
+
+                    <img src="images/captura24.png">
+
+                    <h4><br>4.1.4 Configurar el directorio de trabajo mediante Mount points</h4>
+
+                    <p>
+                        Por defecto, el usuario no tiene asignado ningún directorio remoto. Si no se configura un
+                        mount point, al ejecutar comandos como <code>ls</code> o <code>mkdir</code> aparecerán errores.
+                    </p>
+
+                    <p>Para evitarlo:</p>
+
+                    <ul>
+                        <li>En el apartado <strong>Mount points</strong>, pulsa <strong>Add</strong>.</li>
+                        <li>Configura:</li>
+                        <li>Virtual path: <code>/</code></li>
+                        <li>Native path: <code>/ftp_clara_montano_rodriguez</code></li>
+                    </ul>
+
+                    <p>
+                        Con esta configuración:
+                    </p>
+
+                    <ul>
+                        <li>El usuario verá <code>/</code> como directorio raíz remoto.</li>
+                        <li>En realidad, estará trabajando dentro de <code>/ftp_clara_montano_rodriguez</code>.</li>
+                    </ul>
+
+                    <img src="images/captura25.png">
+
+                    <h4><br>4.1.5 Asignar permisos de lectura y escritura</h4>
+
+                    <ul>
+                        <li>En <strong>Mount options</strong>, selecciona:</li>
+                        <li>Access mode: <strong>Read + Write</strong></li>
+                        <li>Marca las opciones:</li>
+                        <li>Apply permissions to subdirectories</li>
+                        <li>Writable directory structure</li>
+                    </ul>
+
+                    <p>
+                        Si estos permisos no se activan, el usuario podrá iniciar sesión pero no podrá crear carpetas
+                        ni subir archivos.
+                    </p>
+
+                    <h4><br>4.1.6 Guardar la configuración</h4>
+
+                    <ul>
+                        <li>Pulsa <strong>Aplicar</strong>.</li>
+                        <li>Pulsa <strong>Aceptar</strong>.</li>
+                    </ul>
+
+                    <p>
+                        Una vez guardada la configuración, el usuario alumno queda correctamente preparado para
+                        ejecutar todas las operaciones FTP del ejercicio.
+                    </p>
+
+                    <p>
+                        Solo después de completar este apartado 4.1, se debe continuar con la secuencia completa
+                        de comandos FTP.
+                    </p>
+
+                    <h3><br>4.2 Secuencia completa de operaciones FTP</h3>
+
+                    <h4><br>1. Iniciar el cliente FTP</h4>
+
+                    <pre><code>ftp 192.168.1.79</code></pre>
+
+                    <p>
+                        Para verificar el correcto funcionamiento del servidor FTP, se utiliza un cliente FTP en
+                        modo texto desde una máquina cliente independiente.
+                    </p>
+
+                    <h4><br>2. Conexión al servidor</h4>
+
+                    <p>
+                        En la máquina cliente abre una terminal e inicia la conexión FTP indicando la dirección IP
+                        local del servidor FTP, evitando expresamente el uso de localhost o 127.0.0.1.
+                    </p>
+
+                    <img src="images/captura26.png">
+
+                    <p>
+                        Tras ejecutar el comando, el cliente establece conexión con el servidor FTP y se recibe la
+                        respuesta del servicio FileZilla Server.
+                    </p>
+
+                    <p>
+                        En pantalla podemos ver el mensaje de bienvenida del servidor, incluyendo el código de
+                        estado <strong>220</strong>, que indica que el servicio FTP está disponible y preparado para
+                        aceptar conexiones.
+                    </p>
+
+                    <p>
+                        A continuación, el servidor solicita el nombre de usuario y contraseña para proceder con
+                        la autenticación.
+                    </p>
+
+                    <h4><br>3. Introducir el usuario del sistema</h4>
+                    <h4><br>4. Introducir la contraseña del usuario alumno</h4>
+
+                    <img src="images/captura27.png">
+
+                    <p>
+                        Si volvemos a la interfaz gráfica de FileZilla Server en el servidor podemos ver que se ha
+                        realizado la conexión con éxito.
+                    </p>
+
+                    <img src="images/captura28.png">
+
+                    <h4><br>5. Mostrar el directorio remoto inicial</h4>
+
+                    <pre><code>pwd</code></pre>
+
+                    <img src="images/captura29.png">
+
+                    <p>
+                        Muestra el directorio remoto en el que el usuario se encuentra tras iniciar sesión.
+                        Inicialmente el servidor sitúa al usuario en <code>/</code>, donde no tiene permisos de
+                        escritura.
+                    </p>
+
+                    <h4><br>6. Mostrar el directorio local</h4>
+
+                    <pre><code>lpwd</code></pre>
+
+                    <img src="images/captura30.png">
+
+                    <p>
+                        Muestra el directorio local del cliente FTP desde el que se realizarán las subidas y descargas
+                        de archivos.
+                    </p>
+
+                    <h4><br>7. Mostrar listado remoto</h4>
+
+                    <pre><code>ls</code></pre>
+
+                    <img src="images/captura31.png">
+
+                    <p>
+                        Lista los archivos y directorios del directorio remoto actual para comprobar su contenido
+                        y los permisos disponibles.
+                    </p>
+
+                    <h4><br>8. Crear directorio remoto remoto1</h4>
+
+                    <pre><code>mkdir remoto1
+ls</code></pre>
+
+                    <img src="images/captura32.png">
+
+                    <p>
+                        Se crea el directorio remoto remoto1 dentro del directorio raíz virtual asignado al usuario FTP.
+                    </p>
+
+                    <h4><br>9. Acceder a remoto1</h4>
+
+                    <pre><code>cd remoto1</code></pre>
+
+                    <img src="images/captura33.png">
+
+                    <h4><br>10. Crear directorio remoto3</h4>
+
+                    <pre><code>mkdir remoto3
+ls</code></pre>
+
+                    <img src="images/captura34.png">
+
+                    <h4><br>11. Subir el fichero fichero4.log a remoto3</h4>
+
+                    <pre><code>put fichero4.log remoto3/fichero4.log
+ls remoto3</code></pre>
+
+                    <img src="images/captura35.png">
+
+                    <h4><br>12. Subir todos los ficheros .txt</h4>
+
+                    <pre><code>cd ..
+mput *.txt
+ls</code></pre>
+
+                    <img src="images/captura36.png">
+
+                    <p>
+                        Para subir el archivo pulsa <strong>“y”</strong> y luego <strong>Enter</strong>.
+                    </p>
+
+                    <h4><br>13. Descargar fichero4.log renombrándolo a fichero4.nue</h4>
+
+                    <pre><code>get remoto1/remoto3/fichero4.log fichero4.nue
+ls</code></pre>
+
+                    <img src="images/captura37.png">
+
+                    <h4><br>14. Eliminar el fichero remoto fichero4.log</h4>
+
+                    <pre><code>delete remoto1/remoto3/fichero4.log
+ls</code></pre>
+
+                    <img src="images/captura38.png">
+
+                    <h4><br>15. Eliminar todos los ficheros .txt remotos</h4>
+
+                    <pre><code>mdelete *.txt
+ls</code></pre>
+
+                    <img src="images/captura39.png">
+
+                    <h4><br>16. Eliminar el directorio remoto3</h4>
+
+                    <pre><code>rmdir remoto1/remoto3</code></pre>
+
+                    <img src="images/captura40.png">
+
+                    <h4><br>17. Eliminar el directorio remoto1</h4>
+
+                    <pre><code>rmdir remoto1
+ls</code></pre>
+
+                    <img src="images/captura41.png">
+
+                    <p>
+                        Se elimina el directorio remoto remoto1 tras haber eliminado todo su contenido.
+                    </p>
+
+                    <h4><br>18. Cerrar la sesión FTP</h4>
+
+                    <pre><code>bye</code></pre>
+
+                    <img src="images/captura42.png">
+
+                    <p>
+                        Se cierra correctamente la conexión con el servidor FTP.
+                    </p>
+
+                    <p>
+                        El servidor devuelve el código de estado <strong>221</strong>, indicando que la sesión ha
+                        finalizado correctamente.
+                    </p>
+
+                    <img src="images/captura43.png">
+        </div>
+      </details>
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">8</span>
+          5. Conclusión
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>
+                        A lo largo de esta práctica se ha realizado la instalación y configuración de un servidor
+                        FTP en Linux Mint mediante FileZilla Server, comprobando su correcto funcionamiento dentro
+                        de la red local.
+                    </p>
+
+                    <p>
+                        Se ha verificado especialmente que el servicio se encuentra activo, escucha en el puerto
+                        estándar <strong>21</strong> y que el usuario dispone de un directorio de trabajo
+                        personalizado con los permisos adecuados para la gestión de archivos.
+                    </p>
+
+                    <p>
+                        Las pruebas se han llevado a cabo desde una máquina cliente independiente utilizando un
+                        cliente FTP en modo texto, lo que ha permitido confirmar que el servidor acepta conexiones
+                        remotas, autentica correctamente al usuario y permite la transferencia y gestión de
+                        archivos.
+                    </p>
+
+                    <p>
+                        Durante estas pruebas se han ejecutado operaciones como la creación y eliminación de
+                        directorios, la subida y descarga de ficheros y la eliminación de archivos remotos,
+                        validando cada acción mediante los códigos de respuesta devueltos por el servidor FTP.
+                    </p>
+
+                    <p>
+                        Por último, se ha modificado y exportado la configuración del servidor para permitir
+                        conexiones FTP sin cifrado, garantizando la compatibilidad con el cliente utilizado.
+                    </p>
+
+                    <p>
+                        En conjunto, esta práctica ha servido para afianzar conceptos como el funcionamiento del
+                        protocolo FTP, la gestión de permisos en sistemas Linux y la administración básica de
+                        servicios de red en entornos virtualizados, aportando una visión práctica y aplicada de
+                        estos contenidos.
+                    </p>
+        </div>
+      </details>
+    </section>
+
+    <div style="text-align:center">
+      <a href="../index.html" class="btn-volver">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al portfolio
+      </a>
+    </div>
+
+    <footer class="project-footer">
+      <p>© <span class="year"></span> Clara Montaño Rodríguez · Proyecto FTP</p>
+    </footer>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.year').forEach(e => e.textContent = new Date().getFullYear());
+
+      const dot=document.getElementById('p-cursor-dot'),ring=document.getElementById('p-cursor-ring'),glow=document.getElementById('p-mouse-glow');
+      let mx=0,my=0,rx=0,ry=0;
+      document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';glow.style.left=mx+'px';glow.style.top=my+'px';});
+      (function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+      document.querySelectorAll('a,button,summary').forEach(el=>{
+        el.addEventListener('mouseenter',()=>{ring.style.width='48px';ring.style.height='48px';ring.style.borderColor='var(--primary)';});
+        el.addEventListener('mouseleave',()=>{ring.style.width='34px';ring.style.height='34px';ring.style.borderColor='rgba(56,189,248,0.45)';});
+      });
+
+      (function(){
+        const c=document.getElementById('p-canvas');if(!c)return;
+        const ctx=c.getContext('2d');let W,H,pts=[];
+        function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+        function mk(){return{x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.3,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,o:Math.random()*.4+.05};}
+        function init(){resize();pts=Array.from({length:60},mk);}
+        function draw(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(56,189,248,${p.o})`;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;});requestAnimationFrame(draw);}
+        window.addEventListener('resize',init);init();draw();
+      })();
+
+      const bar=document.getElementById('read-progress');
+      window.addEventListener('scroll',()=>{const d=document.documentElement;bar.style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';});
+
+      const navTitle=document.getElementById('nav-title');
+      if(navTitle)window.addEventListener('scroll',()=>navTitle.classList.toggle('show',scrollY>200));
+
+      const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.1});
+      document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+    });
+  </script>
+</body>
+</html>

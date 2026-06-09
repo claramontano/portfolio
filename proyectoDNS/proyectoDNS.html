@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJPB3RY808"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date()); gtag('config', 'G-GJPB3RY808');
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Proyecto DNS (BIND9) · Clara Montaño</title>
+  <meta name="description" content="Guía práctica para montar un servidor DNS (BIND9) con Webmin y cliente resolver." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style_projects.css">
+</head>
+
+<body class="project-page">
+  <!-- Efectos visuales -->
+  <div id="p-cursor-dot"></div>
+  <div id="p-cursor-ring"></div>
+  <div id="p-mouse-glow"></div>
+  <canvas id="p-canvas"></canvas>
+  <div id="read-progress"></div>
+
+  <!-- Nav sticky -->
+  <nav class="project-nav">
+    <div class="project-nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al portfolio
+      </a>
+      <span class="nav-title" id="nav-title">Proyecto DNS</span>
+      <span class="nav-badge"><span class="nav-badge-dot"></span>Linux · BIND9 · Webmin</span>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <header class="project-hero reveal">
+      <div class="project-hero-eyebrow">
+        <span style="width:7px;height:7px;background:var(--secondary);border-radius:50%;box-shadow:0 0 8px var(--secondary);display:inline-block"></span>
+        Proyecto de sistemas · DAW2
+      </div>
+      <h1>Montaje básico de DNS<br><span style="color:var(--primary)">BIND9 con Webmin</span></h1>
+      <p>
+        Guía práctica de laboratorio con dos VMs Linux Mint: montaje de servidor DNS (BIND9),
+        configuración de cliente y validación con <code style="color:var(--primary);font-family:monospace">dig</code>,
+        <code style="color:var(--primary);font-family:monospace">nslookup</code>,
+        <code style="color:var(--primary);font-family:monospace">host</code>,
+        <code style="color:var(--primary);font-family:monospace">nmap</code> y
+        <code style="color:var(--primary);font-family:monospace">ping</code>.
+        Webmin como apoyo visual.
+      </p>
+      <div class="tech-tags">
+        <span class="tech-tag">Linux Mint</span>
+        <span class="tech-tag">BIND9</span>
+        <span class="tech-tag">Webmin</span>
+        <span class="tech-tag">VirtualBox</span>
+        <span class="tech-tag">DNS</span>
+        <span class="tech-tag">nmcli</span>
+        <span class="tech-tag">dig / nslookup / nmap</span>
+      </div>
+      <a class="btn-pdf" href="montaje_dns_bind9_webmin.pdf" download>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Descargar PDF
+      </a>
+    </header>
+
+    <!-- ACORDEÓN -->
+    <section class="accordion" aria-label="Secciones del proyecto DNS">
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">1</span>
+          Preparación de las máquinas virtuales
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+          <h3>1.1 Crear las máquinas</h3>
+          <ol>
+            <li>Crea dos máquinas virtuales Linux Mint actualizadas:
+              <ul>
+                <li>Servidor DNS: <strong>servidor.daw2.com</strong></li>
+                <li>Cliente DNS: <strong>cliente.daw2.com</strong></li>
+              </ul>
+            </li>
+            <li>Descarga la ISO de Linux Mint (versión Xfce Edition):<br>
+              <a href="https://linuxmint.com/download.php" target="_blank" rel="noopener">https://linuxmint.com/download.php</a>
+              <img src="images/captura1.jpg" alt="Descarga ISO Linux Mint">
+              <img src="images/captura2.jpg" alt="ISO seleccionada">
+            </li>
+            <li>Crea la primera máquina virtual (Servidor DNS):
+              <ul>
+                <li>Abre VirtualBox → haz clic en <em>Nueva</em>.</li>
+              </ul>
+              <img src="images/captura3.jpg" alt="Nueva máquina VirtualBox">
+              <ul>
+                <li>Rellena los campos:
+                  <ul>
+                    <li>Nombre: <code>servidor-dns</code></li>
+                    <li>Imagen ISO: selecciona la descargada</li>
+                    <li>Tipo: Linux · Versión: Ubuntu (64-bit)</li>
+                    <li>Marca "Omitir instalación desatendida".</li>
+                  </ul>
+                </li>
+              </ul>
+              <img src="images/captura4.jpg" alt="Config máquina virtual">
+              <ul><li>RAM: 2048 MB o más.</li></ul>
+              <img src="images/captura5.jpg" alt="Config RAM">
+              <ul><li>Disco duro: 20 GB, tipo VDI, asignación dinámica.</li></ul>
+              <img src="images/captura6.jpg" alt="Config disco">
+              <img src="images/captura7.jpg" alt="Resumen config">
+            </li>
+          </ol>
+
+          <h3>1.2 Instalar Linux Mint</h3>
+          <ol>
+            <li>Arranca la máquina <strong>servidor-dns</strong>.</li>
+            <li>Instala Linux Mint: Idioma Español, teclado Español, marca "Instalar códecs multimedia".
+              <img src="images/captura8.jpg" alt="Instalación Linux Mint">
+              <img src="images/captura9.jpg" alt="Opciones instalación">
+            </li>
+            <li>Tipo de instalación: "Borrar disco e instalar Linux Mint" → Continuar.
+              <img src="images/captura10.jpg" alt="Tipo instalación">
+            </li>
+            <li>Zona horaria: Madrid. Crea tu usuario.
+              <img src="images/captura11.jpg" alt="Usuario y zona horaria">
+            </li>
+            <li>Reinicia al finalizar.
+              <img src="images/captura12.jpg" alt="Reinicio">
+            </li>
+          </ol>
+          <p>Actualiza el sistema desde terminal:</p>
+          <pre><code>sudo apt update && sudo apt -y upgrade</code></pre>
+          <img src="images/captura13.jpg" alt="Actualización sistema">
+          <p>Comprueba la conexión a Internet:</p>
+          <pre><code>ping -c 3 8.8.8.8</code></pre>
+          <img src="images/captura14.jpg" alt="Ping a 8.8.8.8">
+
+          <h3>1.3 Clonar la máquina servidor</h3>
+          <ol>
+            <li>Apaga <strong>servidor-dns</strong>.</li>
+            <li>Clic derecho → <em>Clonar</em>.
+              <img src="images/captura15.jpg" alt="Clonar máquina">
+            </li>
+            <li>Asigna el nombre <strong>cliente-dns</strong> y finaliza.
+              <img src="images/captura16.jpg" alt="Nombre cliente-dns">
+            </li>
+            <li>Comprueba que tienes ambas máquinas.
+              <img src="images/captura17.jpg" alt="Ambas máquinas creadas">
+            </li>
+          </ol>
+
+          <h3>1.4 Asignar IP estática</h3>
+          <ol>
+            <li>En ambas máquinas: Configuración → Red → cambia "NAT" por "Adaptador puente".
+              <img src="images/captura18.jpg" alt="Adaptador puente">
+            </li>
+            <li>En <strong>servidor-dns</strong>, identifica la conexión:</li>
+          </ol>
+          <pre><code>nmcli con</code></pre>
+          <img src="images/captura19.jpg" alt="nmcli con">
+          <p>Configura la IP estática (servidor):</p>
+          <pre><code>sudo nmcli con mod "Conexión cableada 1" ipv4.method manual ipv4.addresses 192.68.60.122/24 ipv4.gateway "" ipv4.dns "8.8.8.8" ipv6.method ignore
+sudo nmcli con down "Conexión cableada 1" && sudo nmcli con up "Conexión cableada 1"</code></pre>
+          <img src="images/captura20.jpg" alt="IP estática servidor">
+          <p>En <strong>cliente-dns</strong>, configura:</p>
+          <pre><code>sudo nmcli con mod "Conexión cableada 1" ipv4.method manual ipv4.addresses 192.68.60.222/24 ipv4.gateway "" ipv4.dns "192.68.60.122" ipv4.dns-search "daw2.com" ipv6.method ignore
+sudo nmcli con down "Conexión cableada 1" && sudo nmcli con up "Conexión cableada 1"</code></pre>
+          <img src="images/captura21.jpg" alt="IP estática cliente">
+          <p>Comprueba conectividad:</p>
+          <pre><code>ping -c 3 192.68.60.122   # Desde cliente al servidor
+ping -c 3 192.68.60.222   # Desde servidor al cliente</code></pre>
+          <img src="images/captura22.jpg" alt="Ping entre máquinas">
+          <p>Si ambos pings tienen 0% de pérdida, la red está correctamente configurada.</p>
+
+          <h3>1.5 Configurar nombres de host</h3>
+          <p>En <strong>servidor-dns</strong>:</p>
+          <pre><code>echo "servidor" | sudo tee /etc/hostname
+echo "192.68.60.122 servidor" | sudo tee -a /etc/hosts
+sudo reboot</code></pre>
+          <img src="images/captura23.jpg" alt="Hostname servidor">
+          <p>En <strong>cliente-dns</strong>:</p>
+          <pre><code>echo "cliente" | sudo tee /etc/hostname
+echo "192.68.60.222 cliente" | sudo tee -a /etc/hosts
+sudo reboot</code></pre>
+          <img src="images/captura24.jpg" alt="Hostname cliente">
+          <p>Verifica en ambas máquinas:</p>
+          <pre><code>hostname</code></pre>
+          <img src="images/captura25.jpg" alt="Verificación hostname">
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">2</span>
+          Instalar Webmin (en el servidor)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+          <h3>2.1 Configurar red para instalación</h3>
+          <ol>
+            <li>Cambia la red de Adaptador puente a NAT para permitir la descarga.</li>
+            <li>Comprueba conexión:</li>
+          </ol>
+          <pre><code>ping -c 3 8.8.8.8</code></pre>
+          <img src="images/captura26.jpg" alt="Ping NAT">
+
+          <h3>2.2 Instalar Webmin</h3>
+          <p>Descarga el paquete:</p>
+          <pre><code>wget http://www.webmin.com/download/deb/webmin-current.deb</code></pre>
+          <p>Instálalo:</p>
+          <pre><code>sudo dpkg -i webmin-current.deb
+sudo apt -f install -y</code></pre>
+          <p>Verifica el estado:</p>
+          <pre><code>sudo systemctl status webmin --no-pager</code></pre>
+          <img src="images/captura27.jpg" alt="Webmin activo">
+          <p>Debe aparecer <strong>Active: active (running)</strong>.</p>
+
+          <h3>2.3 Acceder a Webmin</h3>
+          <ol>
+            <li>Abre el navegador: <code>https://localhost:10000</code></li>
+            <li>Acepta el aviso de conexión no segura.</li>
+            <li>Inicia sesión con tu usuario y contraseña.</li>
+          </ol>
+          <img src="images/captura28.jpg" alt="Acceso Webmin">
+          <img src="images/captura29.jpg" alt="Login Webmin">
+          <img src="images/captura30.jpg" alt="Panel Webmin">
+          <p>Verifica que Webmin está escuchando:</p>
+          <pre><code>sudo netstat -tulpn | grep 10000</code></pre>
+          <img src="images/captura31.jpg" alt="Puerto 10000 Webmin">
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">3</span>
+          Instalar y activar BIND9
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+          <p>Actualiza repositorios:</p>
+          <pre><code>sudo apt update</code></pre>
+          <p>Instala BIND9 y utilidades:</p>
+          <pre><code>sudo apt -y install bind9 bind9utils bind9-dnsutils</code></pre>
+          <p>Habilita y arranca el servicio:</p>
+          <pre><code>sudo systemctl enable --now bind9</code></pre>
+          <p>Comprueba estado:</p>
+          <pre><code>sudo systemctl status bind9 --no-pager</code></pre>
+          <img src="images/captura32.jpg" alt="BIND9 activo">
+          <p>Verifica el puerto:</p>
+          <pre><code>sudo netstat -tulpn | grep named</code></pre>
+          <img src="images/captura33.jpg" alt="Puerto named">
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">4</span>
+          Configuración de BIND9 (servidor)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+          <h3>4.1 Editar named.conf.options</h3>
+          <pre><code>sudo nano /etc/bind/named.conf.options</code></pre>
+          <p>Sustituye el contenido:</p>
+          <pre><code>options {
+    directory "/var/cache/bind";
+    dnssec-validation auto;
+    listen-on { 127.0.0.1; 192.68.60.122; };
+    allow-query { any; };
+    recursion yes;
+};</code></pre>
+          <p><em>Ctrl+O para guardar, Ctrl+X para salir.</em></p>
+          <img src="images/captura34.jpg" alt="named.conf.options">
+
+          <h3>4.2 Definir zonas (named.conf.local)</h3>
+          <pre><code>sudo nano /etc/bind/named.conf.local</code></pre>
+          <p>Añade al final:</p>
+          <pre><code>zone "daw2.com" {
+    type master;
+    file "/etc/bind/zones/db.daw2.com";
+};
+zone "60.68.192.in-addr.arpa" {
+    type master;
+    file "/etc/bind/zones/db.192.68.60";
+};</code></pre>
+          <img src="images/captura35.jpg" alt="named.conf.local">
+          <p>Crea el directorio de zonas:</p>
+          <pre><code>sudo mkdir -p /etc/bind/zones</code></pre>
+          <img src="images/captura36.jpg" alt="mkdir zones">
+          <p>Verifica la configuración:</p>
+          <pre><code>sudo named-checkconf</code></pre>
+          <img src="images/captura37.jpg" alt="named-checkconf">
+
+          <h3>4.3 Crear zona directa (db.daw2.com)</h3>
+          <pre><code>sudo nano /etc/bind/zones/db.daw2.com</code></pre>
+          <pre><code>$TTL 86400
+@   IN  SOA servidor.daw2.com. admin.daw2.com. (
+    2025102301 ;  Serial
+    3600       ;  Refresh
+    1800       ;  Retry
+    604800     ;  Expire
+    86400 )    ;  Negative Cache TTL
+
+    IN  NS  servidor.daw2.com.
+
+; Registros A (nombres → IPs)
+Servidor  IN  A   192.68.60.122
+cliente   IN  A   192.68.60.222
+
+; Servicios preparados (futuros)
+www   IN  A   192.68.60.122
+ftp   IN  A   192.68.60.122
+mail  IN  A   192.68.60.122
+
+; Registro MX (correo)
+@     IN  MX  10 mail.daw2.com.</code></pre>
+
+          <h3>4.4 Crear zona inversa (db.192.68.60)</h3>
+          <pre><code>sudo nano /etc/bind/zones/db.192.68.60</code></pre>
+          <img src="images/captura38.jpg" alt="Zona inversa">
+          <pre><code>$TTL 86400
+@   IN  SOA servidor.daw2.com. admin.daw2.com. (
+    2025101801
+    3600
+    1800
+    604800
+    86400 )
+
+    IN  NS  servidor.daw2.com.
+122 IN PTR servidor.daw2.com.
+222 IN PTR cliente.daw2.com.
+
+; PTR preparados para futuros servicios
+122 IN PTR www.daw2.com.
+122 IN PTR ftp.daw2.com.
+122 IN PTR mail.daw2.com.</code></pre>
+          <img src="images/captura39.jpg" alt="Zona inversa config">
+
+          <h3>4.5 Validar y reiniciar BIND9</h3>
+          <pre><code>sudo named-checkconf</code></pre>
+          <img src="images/captura40.jpg" alt="checkconf OK">
+          <pre><code>sudo named-checkzone daw2.com /etc/bind/zones/db.daw2.com
+sudo named-checkzone 60.68.192.in-addr.arpa /etc/bind/zones/db.192.68.60</code></pre>
+          <img src="images/captura41.jpg" alt="checkzone directa">
+          <img src="images/captura42.jpg" alt="checkzone inversa">
+          <pre><code>sudo systemctl restart named
+sudo systemctl status named --no-pager</code></pre>
+          <img src="images/captura43.jpg" alt="named reiniciado">
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">5</span>
+          Configuración del cliente
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+          <p>Devuelve ambas máquinas a modo Adaptador puente.</p>
+          <img src="images/captura44.jpg" alt="Adaptador puente servidor">
+          <img src="images/captura45.jpg" alt="Adaptador puente cliente">
+          <p>Configura el DNS del cliente:</p>
+          <pre><code>echo -e "nameserver 192.68.60.122\nsearch daw2.com" | sudo tee /etc/resolv.conf</code></pre>
+          <img src="images/captura46.jpg" alt="resolv.conf">
+          <h4>Configurar el DNS persistente</h4>
+          <pre><code>nmcli con
+sudo nmcli con mod "Conexión cableada 1" ipv4.method manual ipv4.addresses 192.68.60.222/24 ipv4.gateway "" ipv4.dns "192.68.60.122" ipv4.dns-search "daw2.com" ipv6.method ignore
+sudo nmcli con down "Conexión cableada 1" && sudo nmcli con up "Conexión cableada 1"</code></pre>
+          <img src="images/captura47.jpg" alt="nmcli persistente">
+          <h4>Comprobar la configuración</h4>
+          <pre><code>cat /etc/resolv.conf
+resolvectl status</code></pre>
+          <img src="images/captura48.jpg" alt="resolv.conf verificado">
+          <img src="images/captura49.jpg" alt="resolvectl status">
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">6</span>
+          Pruebas
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+          <h3>6.1 Consultas directas al servidor</h3>
+          <p>Ejecuta las siguientes consultas desde el cliente:</p>
+          <pre><code>dig @192.68.60.122 servidor.daw2.com</code></pre>
+          <img src="images/captura50.jpg" alt="dig servidor">
+          <pre><code>dig @192.68.60.122 cliente.daw2.com</code></pre>
+          <img src="images/captura51.jpg" alt="dig cliente">
+          <pre><code>dig @192.68.60.122 www.daw2.com</code></pre>
+          <img src="images/captura52.jpg" alt="dig www">
+          <pre><code>dig @192.68.60.122 daw2.com MX</code></pre>
+          <img src="images/captura53.jpg" alt="dig MX">
+
+          <h3>6.2 Consultas inversas (PTR)</h3>
+          <pre><code>dig @192.68.60.122 -x 192.68.60.122</code></pre>
+          <img src="images/captura54.jpg" alt="dig inversa servidor">
+          <pre><code>dig @192.68.60.122 -x 192.68.60.222</code></pre>
+          <img src="images/captura55.jpg" alt="dig inversa cliente">
+          <p>El parámetro <code>-x</code> indica a <code>dig</code> que haga una consulta inversa para la IP dada.</p>
+
+          <h3>6.3 Otras herramientas</h3>
+          <pre><code>nslookup servidor.daw2.com 192.68.60.122</code></pre>
+          <img src="images/captura56.jpg" alt="nslookup">
+          <pre><code>host cliente.daw2.com 192.68.60.122</code></pre>
+          <img src="images/captura57.jpg" alt="host">
+          <pre><code>ping -c 2 servidor.daw2.com</code></pre>
+          <img src="images/captura58.jpg" alt="ping DNS">
+          <pre><code>nmap -Pn -p 53 192.68.60.122</code></pre>
+          <img src="images/captura59.jpg" alt="nmap DNS">
+          <p>Si <code>nmap</code> no está instalado:</p>
+          <pre><code>sudo apt update && sudo apt install -y nmap</code></pre>
+          <img src="images/captura60.jpg" alt="instalar nmap">
+          <img src="images/captura61.jpg" alt="nmap instalado">
+          <img src="images/captura62.jpg" alt="nmap resultado">
+          <pre><code>nmap -Pn -p 53 192.68.60.122</code></pre>
+          <img src="images/captura63.jpg" alt="puerto 53 open">
+          <p>El resultado mostrará el puerto <strong>53/tcp</strong> en estado <strong>open</strong>.</p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">7</span>
+          Cierre y conclusiones
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+          <p>En esta práctica hemos instalado y configurado un servidor DNS primario utilizando <strong>BIND9</strong>
+            en un entorno de máquinas virtuales con <strong>Linux Mint</strong>. Además, hemos usado
+            <strong>Webmin</strong> para la gestión visual, aunque la mayor parte del proceso se realizó
+            desde la terminal.</p>
+
+          <h3>7.1 Configuración de las VMs</h3>
+          <p>Dos máquinas virtuales en VirtualBox con Linux Mint, red en Adaptador puente:</p>
+          <ul>
+            <li>Servidor DNS: IP <code>192.68.60.122</code></li>
+            <li>Cliente DNS: IP <code>192.68.60.222</code></li>
+          </ul>
+
+          <h3>7.2 Zonas configuradas</h3>
+          <ul>
+            <li><strong>Zona directa:</strong> <code>daw2.com</code> — registros A para servidor, cliente, www, ftp, mail.</li>
+            <li><strong>Zona inversa:</strong> <code>60.68.192.in-addr.arpa</code> — registros PTR para los equipos.</li>
+          </ul>
+
+          <h3>7.3 Pruebas realizadas</h3>
+          <ul>
+            <li><code>dig</code> — consultas directas e inversas.</li>
+            <li><code>nslookup</code> y <code>host</code> — comprobación de resolución.</li>
+            <li><code>ping</code> — verificación de conectividad.</li>
+            <li><code>nmap</code> — comprobación del puerto 53/tcp (DNS).</li>
+          </ul>
+
+          <h3>7.4 Incidencias detectadas</h3>
+          <p>Durante la práctica se utilizó <code>192.68.60.X</code> en lugar de <code>192.168.60.X</code>
+            (el rango correcto del aula). El error se documenta aquí aunque no afectó al funcionamiento
+            de la práctica en el entorno virtualizado.</p>
+        </div>
+      </details>
+
+    </section>
+
+    <div style="text-align:center">
+      <a href="../index.html" class="btn-volver">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al portfolio
+      </a>
+    </div>
+
+    <footer class="project-footer">
+      <p>© <span class="year"></span> Clara Montaño Rodríguez · Proyecto DNS (BIND9)</p>
+    </footer>
+  </main>
+
+  <script>
+    /* ---- WOW effects compartidos ---- */
+    document.querySelectorAll('.year').forEach(e => e.textContent = new Date().getFullYear());
+
+    // Cursor
+    const dot  = document.getElementById('p-cursor-dot');
+    const ring = document.getElementById('p-cursor-ring');
+    const glow = document.getElementById('p-mouse-glow');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove', e => {
+      mx=e.clientX; my=e.clientY;
+      dot.style.left=mx+'px'; dot.style.top=my+'px';
+      glow.style.left=mx+'px'; glow.style.top=my+'px';
+    });
+    (function loop(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+      ring.style.left=rx+'px'; ring.style.top=ry+'px';
+      requestAnimationFrame(loop);})();
+    document.querySelectorAll('a,button,summary').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{ ring.style.width='48px';ring.style.height='48px';ring.style.borderColor='var(--primary)'; });
+      el.addEventListener('mouseleave',()=>{ ring.style.width='34px';ring.style.height='34px';ring.style.borderColor='rgba(56,189,248,0.45)'; });
+    });
+
+    // Partículas
+    (function(){
+      const c=document.getElementById('p-canvas'), ctx=c.getContext('2d');
+      let W,H,pts=[];
+      function resize(){ W=c.width=innerWidth; H=c.height=innerHeight; }
+      function mk(){ return{x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.3,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,o:Math.random()*.4+.05}; }
+      function init(){ resize(); pts=Array.from({length:60},mk); }
+      function draw(){ ctx.clearRect(0,0,W,H); pts.forEach(p=>{ ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(56,189,248,${p.o})`;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}); requestAnimationFrame(draw); }
+      window.addEventListener('resize',resize); init(); draw();
+    })();
+
+    // Barra de progreso
+    const bar = document.getElementById('read-progress');
+    window.addEventListener('scroll',()=>{
+      const d=document.documentElement;
+      bar.style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';
+    });
+
+    // Nav title aparece al bajar
+    const navTitle = document.getElementById('nav-title');
+    window.addEventListener('scroll',()=>{ navTitle.classList.toggle('show', scrollY>200); });
+
+    // Scroll reveal
+    const revEls = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+    },{threshold:.1});
+    revEls.forEach(el=>obs.observe(el));
+  </script>
+</body>
+</html>

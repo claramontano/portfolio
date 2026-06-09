@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJPB3RY808"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GJPB3RY808');</script>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Práctica 3 · Apache · Clara Montaño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style_projects.css">
+</head>
+<body class="project-page">
+  <div id="p-cursor-dot"></div>
+  <div id="p-cursor-ring"></div>
+  <div id="p-mouse-glow"></div>
+  <canvas id="p-canvas"></canvas>
+  <div id="read-progress"></div>
+
+  <nav class="project-nav">
+    <div class="project-nav-inner">
+      <a href="../index.html" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al portfolio
+      </a>
+      <span class="nav-title" id="nav-title">Práctica 3 · Apache</span>
+      <span class="nav-badge"><span class="nav-badge-dot"></span>Apache · HTTP / HTTPS</span>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="project-hero reveal">
+      <div class="project-hero-eyebrow">
+        <span style="width:7px;height:7px;background:var(--secondary);border-radius:50%;box-shadow:0 0 8px var(--secondary);display:inline-block"></span>
+        Proyecto de sistemas · DAW2
+      </div>
+      <h1>Práctica 3 · Servidores web<br><span style="color:var(--primary)">en Apache</span></h1>
+      <p>Implantación y configuración de tres servidores web con Apache en Linux Mint XFCE. Puertos, VirtualHost, SSL/TLS y verificación completa del entorno.</p>
+      <div class="tech-tags"><span class="tech-tag">Linux Mint</span><span class="tech-tag">Apache2</span><span class="tech-tag">HTTP</span><span class="tech-tag">HTTPS</span><span class="tech-tag">SSL/TLS</span><span class="tech-tag">VirtualHost</span><span class="tech-tag">OpenSSL</span><span class="tech-tag">curl</span></div>
+      <a class="btn-pdf" href="instalacion_servidores_web.pdf" download>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Descargar PDF
+      </a>
+    </header>
+
+    <section class="accordion" aria-label="Secciones del proyecto">
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">1</span>
+          ESCENARIO
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>La práctica se desarrollará en una máquina virtual con Linux Mint XFCE, dentro del entorno MAx
+                        12. El servidor web Apache puede encontrarse instalado o no. En caso de no estarlo, deberá
+                        realizarse su instalación previa, así como la comprobación de su correcto funcionamiento. Todas
+                        las tareas de instalación y configuración deberán ser debidamente documentadas, formando parte
+                        esencial de la evaluación.</p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">2</span>
+          FASE 0: IP Y RED
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p><strong>IP asignada a la máquina virtual:</strong></p>
+                    <p>La máquina virtual tiene asignada la dirección IP 192.168.60.122/24 en la interfaz enp0s3. La
+                        puerta de enlace por defecto es 192.168.60.1, lo que indica conectividad correcta dentro de la
+                        red 192.168.60.0/24. El acceso a los servidores se realiza exclusivamente mediante dirección IP,
+                        sin uso de DNS.</p>
+
+                    <pre><code>ip -4 addr show
+ip route</code></pre>
+
+                    <img src="images/captura01.png" alt="captura01">
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">3</span>
+          FASE 1: COMPROBAR SI APACHE ESTÁ INSTALADO Y QUÉ VERSIÓN TIENE
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>Primero verificamos si tenemos Apache y en qué versión lo tenemos.</p>
+                    <pre><code>apache2 -v</code></pre>
+                    <img src="images/captura02.png" alt="captura02">
+
+                    <p>Aquí vemos que no tenemos instalado Apache por lo que vamos a instalarlo.</p>
+                    <pre><code>sudo apt update
+sudo apt install -y apache2</code></pre>
+
+                    <h4>1.1 Instalación del servidor web Apache</h4>
+                    <p>Se procede a la instalación del servidor web Apache mediante el gestor de paquetes APT (apt
+                        install apache2). Durante este proceso se instalan los binarios necesarios, los ficheros de
+                        configuración y el servicio asociado al servidor web.</p>
+                    <img src="images/captura03.png" alt="captura03">
+
+                    <h4>1.2 Habilitar e iniciar Apache</h4>
+                    <p>Una vez que comprobemos que tenemos instalado Apache vamos a habilitarlo e iniciarlo.</p>
+                    <pre><code>sudo systemctl enable --now apache2</code></pre>
+                    <p>El servicio Apache se habilita y se inicia mediante systemctl enable --now apache2, asegurando su
+                        ejecución inmediata y su arranque automático en futuros reinicios del sistema.</p>
+                    <img src="images/captura04.png" alt="captura04">
+
+                    <h4>1.3 Verificación de la instalación</h4>
+                    <pre><code>command -v apache2
+command -v apachectl
+apache2 -v
+systemctl status apache2 --no-pager</code></pre>
+                    <img src="images/captura05.png" alt="captura05">
+
+                    <p>Con esto comprobamos que Apache existe en el sistema, la versión que tiene y que el servicio está
+                        activo (active (running)).</p>
+                    <p>Se verifica la correcta instalación de Apache mediante la localización de sus binarios (command
+                        -v apache2), la consulta de la versión instalada (apache2 -v) y la comprobación del estado del
+                        servicio con systemctl status apache2, confirmando que el servidor se encuentra activo y en
+                        funcionamiento.</p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">4</span>
+          FASE 2: CONFIGURACIÓN DE PUERTOS Y ARQUITECTURA APACHE
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>A continuación, vamos a preparar Apache para alojar tres servidores web diferenciados en la misma
+                        máquina, utilizando puertos distintos y niveles de seguridad diferentes.</p>
+
+                    <h4>2.1 Copia de seguridad del fichero de puerto</h4>
+                    <pre><code>sudo cp /etc/apache2/ports.conf /etc/apache2/ports.conf.bak</code></pre>
+                    <p>Antes de modificar la configuración del servidor, realiza una copia de seguridad del fichero
+                        /etc/apache2/ports.conf, permitiendo restaurar la configuración original en caso de error.</p>
+
+                    <h4>2.2 Copia de seguridad del fichero de puerto</h4>
+                    <pre><code>sudo cp /etc/apache2/ports.conf /etc/apache2/ports.conf.bak</code></pre>
+                    <p>Comprueba que en el fichero aparezcan estas líneas (no importa el orden, pero debe de existir, si
+                        falta alguna añádela al fichero)</p>
+                    <img src="images/captura06.png" alt="captura06">
+
+                    <p>Ahora mismo nuestro archivo nos dice:</p>
+                    <ul>
+                        <li>Apache escucha en 80</li>
+                        <li>Apache escuchará en 443 cuando SSL esté activo</li>
+                        <li>NO escucha en el puerto 81, que es obligatorio para la Web nº2</li>
+                    </ul>
+
+                    <p>Tenemos que añadir por los tanto Listen 81 justo debajo de Listen 80</p>
+                    <img src="images/captura07.png" alt="captura07">
+
+                    <p>Guardar y salir (nano)</p>
+                    <ul>
+                        <li>Ctrl + O</li>
+                        <li>Enter</li>
+                        <li>Ctrl + X</li>
+                    </ul>
+
+                    <h4>2.3 Desactivar el sitio por defecto de Apache</h4>
+                    <p>Apache incluye un VirtualHost por defecto que no debe usarse en esta práctica.</p>
+                    <p>Se deshabilita el sitio virtual por defecto (000-default.conf) incluido en la instalación inicial
+                        de Apache, ya que este se encuentra configurado para escuchar en el puerto 80.</p>
+                    <p>Dado que el servidor web nº 1 de la práctica también utiliza el puerto 80, mantener ambos sitios
+                        activos podría provocar conflictos o servir contenido no deseado.</p>
+                    <p>De este modo, se garantiza que el tráfico HTTP en el puerto 80 sea atendido exclusivamente por el
+                        servidor web definido específicamente para esta práctica.</p>
+
+                    <pre><code>sudo a2dissite 000-default.conf</code></pre>
+                    <img src="images/captura08.png" alt="captura08">
+
+                    <p>Esto significa que:</p>
+                    <ul>
+                        <li>El sitio por defecto ha sido desactivado</li>
+                        <li>Apache ya no usará 000-default.conf</li>
+                        <li>Falta aplicar el cambio (reload o restart)</li>
+                    </ul>
+
+                    <h4>2.4 Comprobar sintaxis y reiniciar Apache</h4>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+                    <img src="images/captura09.png" alt="captura09">
+                    <p>Se valida la sintaxis de los ficheros de configuración de Apache mediante apachectl configtest,
+                        obteniendo como resultado Syntax OK. Posteriormente, se reinicia el servicio Apache para aplicar
+                        los cambios realizados.</p>
+
+                    <h4>2.5 Verificar que Apache escucha en los puertos requeridos</h4>
+                    <pre><code>sudo ss -ltnp | grep -E ':(80|81|443)\s'</code></pre>
+                    <p>Se verifica que el servidor Apache se encuentra escuchando correctamente en los puertos 80, 81 y
+                        443, confirmando la correcta configuración de la arquitectura web basada en múltiples servidores
+                        virtuales por puerto.</p>
+                    <img src="images/captura10.png" alt="captura10">
+
+                    <p>Se verifica mediante el comando ss -ltnp que el servidor Apache se encuentra escuchando
+                        correctamente en los puertos 80 y 81, correspondientes a los servidores web no seguros definidos
+                        en la práctica.</p>
+                    <p>En este punto, el puerto 443 aún no se encuentra en escucha, ya que la configuración del servidor
+                        web seguro (HTTPS) y la activación del módulo SSL se realizarán en fases posteriores.</p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">5</span>
+          FASE 3: ESTRUCTURA DE DIRECTORIOS Y CONTENIDOS
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>En este punto vamos a crear la estructura de directorios para cada uno de los tres servidores
+                        web.</p>
+
+                    <h4>3.1 Creación de la estructura</h4>
+                    <pre><code>sudo mkdir -p /var/www/web1/{base,documentos,imagenes}
+sudo mkdir -p /var/www/web2/{base,documentos,imagenes}
+sudo mkdir -p /var/www/web3/{base,documentos,imagenes}</code></pre>
+                    <p>Comprobamos que se han creado los directorios correctamente:</p>
+                    <pre><code>ls -l /var/www</code></pre>
+                    <img src="images/captura11.png" alt="captura11">
+
+                    <h4>3.2 Asignación de propietario y permisos</h4>
+                    <p>Debemos configurar los permisos y propietarios con los siguientes comandos:</p>
+                    <pre><code>sudo chown -R www-data:www-data /var/www/web1 /var/www/web2 /var/www/web3
+sudo find /var/www/web1 /var/www/web2 /var/www/web3 -type d -exec chmod 755 {} \;
+sudo find /var/www/web1 /var/www/web2 /var/www/web3 -type f -exec chmod 644 {} \;</code></pre>
+                    <p>Y comprobamos que se han dado bien los permisos con:</p>
+                    <pre><code>ls -ld /var/www/web1 /var/www/web2 /var/www/web3</code></pre>
+                    <img src="images/captura12.png" alt="captura12">
+
+                    <p>Se comprueba que los directorios raíz de los servidores web (/var/www/web1, /var/www/web2 y
+                        /var/www/web3) existen y tienen asignado como propietario y grupo al usuario www-data.</p>
+                    <p>Los permisos configurados (755 para directorios y 644 para ficheros) garantizan el acceso de
+                        lectura al contenido web por parte del servidor Apache, cumpliendo las buenas prácticas de
+                        seguridad.</p>
+
+                    <h4>3.3 Creación del contenido mínimo en documentos e imagenes</h4>
+                    <p>Aunque los ficheros HTML se crean y documentan de forma individual en las fases correspondientes
+                        a cada servidor web, en esta fase se completa la estructura mínima exigida mediante la creación
+                        de ficheros .doc y .jpg en los directorios documentos e imagenes de cada web.</p>
+
+                    <p><strong>Creación de ficheros .doc</strong></p>
+                    <p>Se generan cinco documentos .doc en el directorio documentos de cada servidor web mediante los
+                        siguientes comandos:</p>
+                    <pre><code>for w in web1 web2 web3; do
+for i in 1 2 3 4 5; do
+echo "Documento $i del servidor $w" | sudo tee /var/www/$w/documentos/doc$i.doc >/dev/null
+done
+done</code></pre>
+
+                    <p><strong>Creación de ficheros .jpg</strong></p>
+                    <p>Se crean cinco imágenes .jpg de ejemplo en el directorio imagenes de cada servidor web:</p>
+                    <pre><code>for w in web1 web2 web3; do
+for i in 1 2 3 4 5; do
+sudo convert -size 200x200 xc:black /var/www/$w/imagenes/img$i.jpg
+done
+done</code></pre>
+                    <p>(En caso de no disponer de ImageMagick, se instala previamente mediante sudo apt install
+                        imagemagick)</p>
+
+                    <img src="images/captura13.png" alt="captura13">
+
+                    <h4>3.4 Comprobación del contenido creado</h4>
+                    <p>Se verifica que cada servidor web dispone del contenido mínimo exigido:</p>
+                    <pre><code>ls /var/www/web1/documentos /var/www/web1/imagenes
+ls /var/www/web2/documentos /var/www/web2/imagenes
+ls /var/www/web3/documentos /var/www/web3/imagenes</code></pre>
+                    <img src="images/captura14.png" alt="captura14">
+
+                    <p>Cada uno de los tres servidores web dispone de:</p>
+                    <ul>
+                        <li>Cinco ficheros HTML en el directorio base (creados en las fases específicas de cada web que
+                            se verán en las fases 4, 5 y 6).</li>
+                        <li>Cinco ficheros .doc en el directorio documentos.</li>
+                        <li>Cinco ficheros .jpg en el directorio imagenes.</li>
+                    </ul>
+
+                    <img src="images/captura15.png" alt="captura15">
+                    <img src="images/captura16.png" alt="captura16">
+                    <img src="images/captura17.png" alt="captura17">
+                    <img src="images/captura18.png" alt="captura18">
+                    <img src="images/captura19.png" alt="captura19">
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">6</span>
+          FASE 4: SERVIDOR WEB Nº 1 (PUERTO 80 - HTTP)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>4.1 Crear el VirtualHost de la Web nº1</h4>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web1.conf</code></pre>
+
+                    <p>Contenido del fichero:</p>
+                    <pre><code>&lt;VirtualHost *:80&gt;
+DocumentRoot /var/www/web1/base
+
+&lt;Directory /var/www/web1/base&gt;
+Require all granted
+&lt;/Directory&gt;
+&lt;/VirtualHost&gt;</code></pre>
+
+                    <p>Guardar y salir:</p>
+                    <ul>
+                        <li>Ctrl + O</li>
+                        <li>Enter</li>
+                        <li>Ctrl + X</li>
+                    </ul>
+
+                    <p>Con el contenido de este fichero definimos un servidor virtual en el puerto 80 mediante la
+                        directiva &lt;VirtualHost *:80&gt;.</p>
+                    <p>El contenido web se sirve desde el directorio /var/www/web1/base, configurado como DocumentRoot.
+                    </p>
+                    <p>Mediante la directiva Require all granted se permite el acceso al contenido desde cualquier
+                        cliente.</p>
+                    <p>Se utiliza una configuración sencilla y funcional.</p>
+
+                    <img src="images/captura20.png" alt="captura20">
+
+                    <h4>4.2 Activar el sitio web nº1</h4>
+                    <pre><code>sudo a2ensite web1.conf
+sudo systemctl reload apache2</code></pre>
+                    <p>El servidor web nº1 se activa mediante el comando a2ensite web1.conf.</p>
+                    <p>Posteriormente, se recarga la configuración del servidor Apache para aplicar los cambios sin
+                        interrumpir el servicio.</p>
+
+                    <img src="images/captura21.png" alt="captura21">
+
+                    <h4>4.3 Crear el contenido HTML (fondo rojo)</h4>
+                    <p>Archivo principal index.html</p>
+                    <pre><code>sudo nano /var/www/web1/base/index.html</code></pre>
+
+                    <p>Contenido:</p>
+                    <pre><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Web 1&lt;/title&gt;
+&lt;style&gt;
+body {
+background: red;
+display: flex;
+justify-content: center;
+align-items: center;
+height: 100vh;
+margin: 0;
+}
+h1 {
+font-size: 60px;
+color: white;
+text-align: center;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Web Nº 1 no segura del alumno Clara&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+                    <img src="images/captura22.png" alt="captura22">
+
+                    <p>En la terminal del sistema vamos a crear los ficheros HTML necesarios para completar el contenido
+                        mínimo del servidor web nº 1.</p>
+                    <p>Mediante un bucle for, se generan de forma automática cuatro ficheros HTML adicionales
+                        (pagina2.html a pagina5.html) dentro del directorio /var/www/web1/base, complementando al
+                        fichero principal index.html.</p>
+                    <p>Para ello, ejecuta el siguiente comando en la terminal:</p>
+
+                    <pre><code>for i in 2 3 4 5; do
+echo "&lt;html&gt;&lt;body&gt;&lt;h2&gt;Pagina $i Web 1&lt;/h2&gt;&lt;/body&gt;&lt;/html&gt;" | \
+sudo tee /var/www/web1/base/pagina$i.html &gt;/dev/null
+done</code></pre>
+
+                    <p>Comprobamos que se han creado correctamente:</p>
+                    <pre><code>ls /var/www/web1/base</code></pre>
+
+                    <img src="images/captura23.png" alt="captura23">
+
+                    <h4>4.4 Comprobación del acceso a la Web nº1</h4>
+                    <pre><code>curl -I http://127.0.0.1
+curl -I http://192.168.60.122</code></pre>
+
+                    <img src="images/captura24.png" alt="captura24">
+
+                    <p>Acceso desde navegador:</p>
+                    <pre><code>http://192.168.60.122</code></pre>
+
+                    <img src="images/captura25.png" alt="captura25">
+
+                    <p>Se verifica el correcto funcionamiento del servidor web nº 1 mediante el comando curl -I,
+                        comprobando la respuesta HTTP tanto desde la interfaz local (127.0.0.1) como desde la dirección
+                        IP asignada a la máquina virtual (192.168.60.122).</p>
+                    <p>En ambos casos, el servidor responde con el código de estado HTTP/1.1 200 OK, lo que confirma que
+                        el servidor web no seguro del puerto 80 se encuentra operativo y accesible correctamente.</p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">7</span>
+          FASE 5: SERVIDOR WEB Nº 2 (PUERTO 81 - HTTP)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>5.1 Crear el VirtualHost de la Web nº 2</h4>
+                    <p>En la terminal, crea el fichero de configuración:</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web2.conf</code></pre>
+
+                    <p>Contenido del fichero:</p>
+                    <pre><code>&lt;VirtualHost *:81&gt;
+DocumentRoot /var/www/web2/base
+
+&lt;Directory /var/www/web2/base&gt;
+Require all granted
+&lt;/Directory&gt;
+&lt;/VirtualHost&gt;</code></pre>
+
+                    <img src="images/captura26.png" alt="captura26">
+
+                    <p>Guardar y salir:</p>
+                    <ul>
+                        <li>Ctrl + O</li>
+                        <li>Enter</li>
+                        <li>Ctrl + X</li>
+                    </ul>
+
+                    <h4>5.2 Activar el sitio web nº 2</h4>
+                    <pre><code>sudo a2ensite web2.conf
+sudo systemctl reload apache2</code></pre>
+
+                    <img src="images/captura27.png" alt="captura27">
+
+                    <p>Se habilita el servidor web nº 2 mediante el comando a2ensite web2.conf y se recarga la
+                        configuración del servidor Apache con systemctl reload apache2, aplicando los cambios sin
+                        interrumpir el servicio.</p>
+
+                    <h4>5.3 Crear el contenido HTML de la Web nº 2 (fondo amarillo)</h4>
+                    <p>Página principal (index.html)</p>
+                    <pre><code>sudo nano /var/www/web2/base/index.html</code></pre>
+
+                    <p>Contenido:</p>
+                    <pre><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Web 2&lt;/title&gt;
+&lt;style&gt;
+body {
+margin: 0;
+display: flex;
+justify-content: center;
+align-items: center;
+height: 100vh;
+background: yellow;
+}
+h1 {
+font-size: 60px;
+text-align: center;
+color: black;
+font-family: Arial, sans-serif;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Web Nº 2 no segura del alumno Clara&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+                    <p>A continuación, guarda y sal del editor.</p>
+
+                    <img src="images/captura28.png" alt="captura28">
+
+                    <h4>5.4 Crear los otros 4 HTML obligatorios (web 2)</h4>
+                    <p>Para ello, ejecuta el siguiente comando en la terminal:</p>
+
+                    <pre><code>for i in 2 3 4 5; do
+echo "&lt;html&gt;&lt;body&gt;&lt;h2&gt;Pagina $i Web 2&lt;/h2&gt;&lt;/body&gt;&lt;/html&gt;" | \
+sudo tee /var/www/web2/base/pagina$i.html &gt;/dev/null
+done</code></pre>
+
+                    <p>Comprobamos que se han creado correctamente:</p>
+                    <pre><code>ls /var/www/web2/base</code></pre>
+
+                    <img src="images/captura29.png" alt="captura29">
+
+                    <h4>5.5 Verificación del servidor web nº 2</h4>
+                    <p>Ejecuta:</p>
+                    <pre><code>curl -I http://127.0.0.1:81
+curl -I http://192.168.60.122:81</code></pre>
+
+                    <p>Resultado esperado</p>
+                    <pre><code>HTTP/1.1 200 OK</code></pre>
+
+                    <img src="images/captura30.png" alt="captura30">
+
+                    <p>Con esto comprobamos el correcto funcionamiento del servidor web nº 2 mediante el comando curl
+                        -I, verificando la respuesta HTTP en el puerto 81 tanto desde la interfaz local como desde la
+                        dirección IP de la máquina virtual. La respuesta HTTP/1.1 200 OK confirma que el servidor web no
+                        seguro del puerto 81 se encuentra operativo.</p>
+
+                    <h4>5.6 Comprobación del acceso a la Web nº 2 desde el navegador</h4>
+                    <p>Acceso desde el navegador web</p>
+                    <p>Abre Firefox (o el navegador que tengas en la máquina virtual) y escribe en la barra de
+                        direcciones:</p>
+                    <pre><code>http://192.168.60.122:81</code></pre>
+
+                    <ul>
+                        <li>El :81 es obligatorio, porque esta web NO usa el puerto 80.</li>
+                        <li>No uses https, es una web NO segura.</li>
+                    </ul>
+
+                    <img src="images/captura31.png" alt="captura31">
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-2">
+        <summary>
+          <span class="step-num">8</span>
+          FASE 6: SERVIDOR WEB Nº 3 (HTTPS - PUERTO 443)
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>En este caso el objetivo es configurar un servidor web seguro accesible mediante HTTPS en el
+                        puerto 443, utilizando un certificado autofirmado generado por el alumno, cumpliendo el
+                        enunciado de la práctica.</p>
+
+                    <h4>6.1 Activar el módulo SSL de Apache</h4>
+                    <p>Apache necesita el módulo SSL para poder usar HTTPS.</p>
+                    <pre><code>sudo a2enmod ssl</code></pre>
+                    <p>Aplicar el cambio</p>
+                    <pre><code>sudo systemctl restart apache2</code></pre>
+                    <p>Ya hemos habilitado el módulo SSL de Apache mediante el comando a2enmod ssl, permitiendo al
+                        servidor web gestionar conexiones seguras mediante el protocolo HTTPS. Posteriormente, se
+                        reinicia el servicio Apache para aplicar los cambios realizados.</p>
+
+                    <img src="images/captura32.png" alt="captura32">
+
+                    <h4>6.2 Crear el certificado SSL autofirmado</h4>
+                    <p>Crear directorio de claves privadas</p>
+                    <pre><code>sudo mkdir -p /etc/ssl/private</code></pre>
+
+                    <p>Generar certificado y clave</p>
+                    <pre><code>sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+-keyout /etc/ssl/private/web3.key \
+-out /etc/ssl/certs/web3.crt</code></pre>
+
+                    <img src="images/captura33.png" alt="captura33">
+
+                    <p>Durante el proceso:</p>
+                    <ul>
+                        <li>Puedes rellenar los campos o pulsar Enter en todos.</li>
+                        <li>Es un certificado autofirmado</li>
+                    </ul>
+
+                    <img src="images/captura34.png" alt="captura34">
+
+                    <p>Se genera un certificado digital autofirmado mediante OpenSSL, creando una clave privada y un
+                        certificado X.509 con una validez de 365 días. Este certificado se utiliza para habilitar el
+                        acceso seguro HTTPS al servidor web nº 3. Se ajustan los permisos de los ficheros para
+                        garantizar la seguridad de la clave privada.</p>
+
+                    <p>A continuación, debemos ajustar los permisos</p>
+                    <pre><code>sudo chmod 700 /etc/ssl/private
+sudo chmod 600 /etc/ssl/private/web3.key
+sudo chmod 644 /etc/ssl/certs/web3.crt</code></pre>
+
+                    <p>Comprobación de permisos cambiados</p>
+                    <pre><code>ls -ld /etc/ssl/private
+ls -l /etc/ssl/private/web3.key
+ls -l /etc/ssl/certs/web3.crt</code></pre>
+
+                    <img src="images/captura35.png" alt="captura35">
+
+                    <p>Con el objetivo de garantizar la seguridad del servidor web HTTPS, se configuran los permisos de
+                        los ficheros asociados al certificado digital.</p>
+                    <p>El directorio /etc/ssl/private se establece con permisos 700, restringiendo el acceso
+                        exclusivamente al usuario root. La clave privada del certificado (web3.key) se configura con
+                        permisos 600, impidiendo su acceso por parte de usuarios no autorizados.</p>
+                    <p>Al intentar acceder a la clave privada desde un usuario sin privilegios, el sistema devuelve un
+                        mensaje de “Permiso denegado”, lo que confirma que la clave se encuentra correctamente
+                        protegida.</p>
+                    <p>El certificado público (web3.crt) se configura con permisos 644, permitiendo su lectura sin
+                        comprometer la seguridad del sistema.</p>
+
+                    <h4>6.3 Crear el VirtualHost HTTPS (web3)</h4>
+                    <p>Crear el fichero de configuración</p>
+                    <pre><code>sudo nano /etc/apache2/sites-available/web3-ssl.conf</code></pre>
+
+                    <p>Contenido</p>
+                    <pre><code>&lt;VirtualHost *:443&gt;
+
+DocumentRoot /var/www/web3/base
+
+&lt;Directory /var/www/web3&gt;
+Require all granted
+&lt;/Directory&gt;
+
+SSLEngine on
+SSLCertificateFile /etc/ssl/certs/web3.crt
+SSLCertificateKeyFile /etc/ssl/private/web3.key
+
+&lt;/VirtualHost&gt;</code></pre>
+
+                    <p>A continuación, guarda y sal del editor.</p>
+
+                    <img src="images/captura36.png" alt="captura36">
+
+                    <p>Ya hemos configurado un VirtualHost en el puerto 443 para el servidor web nº 3, habilitando el
+                        uso de HTTPS mediante SSL. Se asocia el certificado autofirmado generado previamente y se define
+                        el directorio raíz del sitio web seguro.</p>
+
+                    <h4>6.4 Activar el sitio web seguro</h4>
+                    <p>Comando</p>
+                    <pre><code>sudo a2ensite web3-ssl.conf</code></pre>
+
+                    <p>Aplicar cambios</p>
+                    <pre><code>sudo apachectl configtest
+sudo systemctl restart apache2</code></pre>
+
+                    <p>Debe aparecer:</p>
+                    <pre><code>Syntax OK</code></pre>
+
+                    <p>De esta forma habilita el sitio web seguro mediante a2ensite y se comprueba la sintaxis de la
+                        configuración con apachectl configtest. Finalmente, se reinicia el servicio Apache para aplicar
+                        la configuración HTTPS.</p>
+
+                    <img src="images/captura37.png" alt="captura37">
+
+                    <h4>6.5 Crear la página HTML de la Web nº 3 (verde)</h4>
+                    <p>Ejecuta:</p>
+                    <pre><code>sudo nano /var/www/web3/base/index.html</code></pre>
+
+                    <p>Contenido</p>
+                    <pre><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Web 3 Segura&lt;/title&gt;
+&lt;style&gt;
+body{
+margin:0;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:green;
+}
+h1{
+font-size:60px;
+color:white;
+text-align:center;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Web Nº 3 segura del alumno Clara&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+                    <p>Guarda y sal del editor.</p>
+                    <p>Ya hemos creado el fichero principal index.html del servidor web nº 3 mediante el editor de texto
+                        nano, definiendo una página web con fondo de color verde y texto centrado de gran tamaño,
+                        conforme a los requisitos establecidos en el enunciado de la práctica.</p>
+
+                    <img src="images/captura38.png" alt="captura38">
+
+                    <h4>6.6 Creación de los ficheros HTML adicionales de la Web nº 3</h4>
+                    <p>El servidor web nº 3 debe disponer de cinco ficheros HTML en su directorio base.</p>
+                    <p>Mediante un bucle for que ejecutaremos en la terminal, se generan automáticamente cuatro páginas
+                        HTML adicionales (pagina2.html a pagina5.html), complementando al fichero principal index.html.
+                    </p>
+
+                    <pre><code>for i in 2 3 4 5; do
+echo "&lt;html&gt;&lt;body&gt;&lt;h2&gt;Pagina $i Web 3&lt;/h2&gt;&lt;/body&gt;&lt;/html&gt;" | \
+sudo tee /var/www/web3/base/pagina$i.html &gt;/dev/null
+done</code></pre>
+
+                    <p>Comprobamos que se hayan creado correctamente:</p>
+                    <pre><code>ls /var/www/web3/base</code></pre>
+
+                    <img src="images/captura39.png" alt="captura39">
+
+                    <h4>6.7 Verificación del servidor web seguro desde terminal</h4>
+                    <p>A continuación, vamos a comprobar que el servidor web nº 3 responde correctamente a peticiones
+                        HTTPS en el puerto 443.</p>
+
+                    <p>Comando</p>
+                    <pre><code>curl -Ik https://127.0.0.1</code></pre>
+
+                    <p>Resultado esperado</p>
+                    <pre><code>HTTP/1.1 200 OK</code></pre>
+
+                    <img src="images/captura40.png" alt="captura40">
+
+                    <p>Esto indica que el servidor HTTPS se encuentra operativo y responde correctamente a las
+                        peticiones seguras.</p>
+                    <p>Se verifica el funcionamiento del servidor web seguro mediante el comando curl -Ik, realizando
+                        una petición HTTPS al puerto 443. La respuesta HTTP/1.1 200 OK confirma que el servidor web nº 3
+                        está correctamente configurado y operativo.</p>
+
+                    <h4>6.8 Verificación del servidor web seguro desde el navegador</h4>
+                    <p>Comprueba el acceso real al servidor HTTPS desde un navegador web.</p>
+                    <pre><code>sudo nano /etc/apache2</code></pre>
+
+                    <p>Acceso desde el navegador</p>
+                    <p>En la barra de direcciones del navegador, introducir:</p>
+                    <pre><code>https://192.168.60.122</code></pre>
+
+                    <p>Al tratarse de un certificado autofirmado, el navegador mostrará un aviso de seguridad.</p>
+
+                    <p><strong>Aceptación del certificado</strong></p>
+                    <ol>
+                        <li>Pulsar Avanzado</li>
+                        <li>Aceptar el riesgo y continuar</li>
+                    </ol>
+
+                    <img src="images/captura41.png" alt="captura41">
+                    <img src="images/captura42.png" alt="captura42">
+
+                    <p>Este comportamiento es normal y esperado en certificados autofirmados.</p>
+                    <p>Si clicamos en “ver certificado”, podemos observar los datos del certificado digital autofirmado,
+                        como el emisor, el sujeto, el periodo de validez y el algoritmo de cifrado utilizado,
+                        comprobando que ha sido generado por el propio alumno y que corresponde al servidor web seguro
+                        configurado en esta práctica.</p>
+
+                    <img src="images/captura43.png" alt="captura43">
+                    <img src="images/captura44.png" alt="captura44">
+
+                    <p>Se accede al servidor web nº 3 mediante un navegador web utilizando el protocolo HTTPS. Al
+                        emplearse un certificado autofirmado, el navegador muestra un aviso de seguridad que es aceptado
+                        manualmente. Tras ello, se visualiza correctamente la página web segura, confirmando el correcto
+                        funcionamiento del servidor HTTPS.</p>
+
+                    <h4>6.9 Verificación final de puertos en escucha</h4>
+                    <p>Una vez finalizada la configuración de los tres servidores web definidos en la práctica, se
+                        realiza una comprobación final de los puertos en los que el servidor Apache se encuentra
+                        escuchando.</p>
+                    <p>Para ello, se ejecuta el siguiente comando:</p>
+
+                    <pre><code>sudo ss -ltnp | grep -E ':(80|81|443)\s'</code></pre>
+
+                    <img src="images/captura45.png" alt="captura45">
+
+                    <p>El resultado muestra que Apache escucha correctamente en los puertos 80 y 81, correspondientes a
+                        los servidores web no seguros, así como en el puerto 443, correspondiente al servidor web seguro
+                        configurado mediante HTTPS. Esta verificación confirma la correcta implantación de la
+                        arquitectura web solicitada en el enunciado de la práctica.</p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-3">
+        <summary>
+          <span class="step-num">9</span>
+          INFORMACIÓN Y CONTENIDOS IMPORTANTES
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<h4>1. JUSTIFICACIÓN DE LA ARQUITECTURA UTILIZADA</h4>
+                    <p>La arquitectura implementada en esta práctica se basa en el modelo cliente–servidor, utilizando
+                        una única máquina virtual con sistema operativo Linux Mint XFCE y el servidor web Apache. Sobre
+                        esta máquina se han configurado tres servidores web diferenciados, todos ellos alojados en el
+                        mismo sistema pero correctamente separados a nivel lógico.</p>
+                    <p>La diferenciación entre los servidores web se realiza mediante el uso de VirtualHost por puerto,
+                        lo que permite a Apache gestionar múltiples servicios web de forma simultánea. Cada servidor
+                        dispone de su propio directorio de contenidos y se accede exclusivamente mediante dirección IP,
+                        sin utilización de servicio DNS, cumpliendo estrictamente las condiciones del enunciado.</p>
+                    <p>Esta arquitectura permite optimizar recursos, simplificar la administración del servidor y
+                        demostrar el funcionamiento de Apache como servidor web multipuerto con distintos niveles de
+                        seguridad</p>
+
+                    <h4>2. DIFERENCIA ENTRE SERVIDORES, PUERTOS Y NIVELES DE SEGURIDAD</h4>
+                    <p>En esta práctica se han configurado tres servidores web diferenciados mediante el uso de
+                        distintos puertos de escucha y protocolos:</p>
+                    <ul>
+                        <li>El servidor web nº 1 utiliza el protocolo HTTP y escucha en el puerto 80, que es el puerto
+                            estándar para servicios web no seguros.</li>
+                        <li>El servidor web nº 2 utiliza también HTTP, pero escucha en el puerto 81, un puerto
+                            alternativo que permite alojar un segundo servidor web no seguro en la misma máquina sin
+                            conflicto con el puerto 80.</li>
+                        <li>El servidor web nº 3 utiliza el protocolo HTTPS y escucha en el puerto 443, el puerto
+                            estándar para comunicaciones web seguras, empleando cifrado SSL/TLS mediante un certificado
+                            digital autofirmado.</li>
+                    </ul>
+                    <p>Desde el punto de vista de la seguridad, los servidores web nº 1 y nº 2 se consideran no seguros,
+                        ya que la información se transmite en texto plano, mientras que el servidor web nº 3 proporciona
+                        un canal de comunicación cifrado, garantizando un mayor nivel de protección de los datos.</p>
+
+                    <h4>3. DESCRIPCIÓN DE HTTP Y HTTPS</h4>
+                    <p>HTTP (HyperText Transfer Protocol) es un protocolo de comunicación web basado en el modelo
+                        petición–respuesta. Se trata de un protocolo sin estado y no cifrado, por lo que los datos
+                        transmitidos pueden ser interceptados. En esta práctica, HTTP se utiliza en los servidores web
+                        nº 1 y nº 2, adecuados para entornos de prueba o contenidos que no requieren confidencialidad.
+                    </p>
+                    <p>HTTPS es la versión segura de HTTP. Utiliza el protocolo SSL/TLS para cifrar la comunicación
+                        entre cliente y servidor, garantizando la confidencialidad, integridad y autenticidad de los
+                        datos. En esta práctica se emplea HTTPS en el servidor web nº 3 mediante un certificado digital
+                        autofirmado, suficiente para entornos de laboratorio y aprendizaje.</p>
+
+                    <h4>4. RELACIÓN ENTRE PROTOCOLOS, PUERTOS Y FUNCIONAMIENTO DEL SERVIDOR APACHE</h4>
+                    <p>Apache asocia cada protocolo a un puerto de escucha específico, de modo que cuando recibe una
+                        petición entrante identifica el puerto de destino y dirige la solicitud al VirtualHost
+                        correspondiente. Este mecanismo permite que un único servidor Apache gestione múltiples
+                        servicios web diferenciados, utilizando distintos protocolos y niveles de seguridad sin
+                        interferencias.</p>
+                    <p>Gracias a esta relación entre protocolos, puertos y VirtualHost, es posible alojar
+                        simultáneamente servidores web HTTP y HTTPS en la misma máquina virtual, garantizando su
+                        correcto funcionamiento y diferenciación.</p>
+        </div>
+      </details>
+
+      <details class="reveal reveal-delay-1">
+        <summary>
+          <span class="step-num">10</span>
+          CONCLUSIÓN
+          <span class="caret"></span>
+        </summary>
+        <div class="panel">
+<p>Con la realización de esta práctica se ha conseguido implantar y configurar correctamente un
+                        entorno web basado en Apache sobre una máquina virtual con Linux Mint XFCE. A lo largo del
+                        trabajo se han configurado tres servidores web distintos dentro del mismo sistema, diferenciados
+                        mediante el uso de distintos puertos y niveles de seguridad, cumpliendo todos los requisitos
+                        establecidos en el enunciado.</p>
+                    <p>Durante el desarrollo de la práctica se ha podido comprobar el funcionamiento del servidor Apache
+                        como gestor de múltiples servicios web, así como la importancia de una correcta organización de
+                        directorios, permisos y ficheros de configuración. Además, se ha trabajado con los protocolos
+                        HTTP y HTTPS, entendiendo sus diferencias y la necesidad del uso de certificados digitales para
+                        garantizar comunicaciones seguras.</p>
+        </div>
+      </details>
+    </section>
+
+    <div style="text-align:center">
+      <a href="../index.html" class="btn-volver">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al portfolio
+      </a>
+    </div>
+
+    <footer class="project-footer">
+      <p>© <span class="year"></span> Clara Montaño Rodríguez · Práctica 3 · Apache</p>
+    </footer>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.year').forEach(e => e.textContent = new Date().getFullYear());
+
+      const dot=document.getElementById('p-cursor-dot'),ring=document.getElementById('p-cursor-ring'),glow=document.getElementById('p-mouse-glow');
+      let mx=0,my=0,rx=0,ry=0;
+      document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';glow.style.left=mx+'px';glow.style.top=my+'px';});
+      (function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+      document.querySelectorAll('a,button,summary').forEach(el=>{
+        el.addEventListener('mouseenter',()=>{ring.style.width='48px';ring.style.height='48px';ring.style.borderColor='var(--primary)';});
+        el.addEventListener('mouseleave',()=>{ring.style.width='34px';ring.style.height='34px';ring.style.borderColor='rgba(56,189,248,0.45)';});
+      });
+
+      (function(){
+        const c=document.getElementById('p-canvas');if(!c)return;
+        const ctx=c.getContext('2d');let W,H,pts=[];
+        function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+        function mk(){return{x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.3,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,o:Math.random()*.4+.05};}
+        function init(){resize();pts=Array.from({length:60},mk);}
+        function draw(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(56,189,248,${p.o})`;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;});requestAnimationFrame(draw);}
+        window.addEventListener('resize',init);init();draw();
+      })();
+
+      const bar=document.getElementById('read-progress');
+      window.addEventListener('scroll',()=>{const d=document.documentElement;bar.style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';});
+
+      const navTitle=document.getElementById('nav-title');
+      if(navTitle)window.addEventListener('scroll',()=>navTitle.classList.toggle('show',scrollY>200));
+
+      const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.1});
+      document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+    });
+  </script>
+</body>
+</html>
