@@ -4,7 +4,7 @@ Personal portfolio website built with HTML, CSS and JavaScript.
 
 ## Live
 
-[montanorodriguezclara.com](https://montanorodriguezclara.com)
+[montanorodriguezclara.com](https://claramontano.github.io/portfolio/)
 
 ## Tech stack
 
